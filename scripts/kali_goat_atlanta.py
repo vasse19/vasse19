@@ -1,5 +1,6 @@
 """« Qui est le GOAT d'Atlanta ? » poll Short (Kali style): his voice note, the four rappers he names (Gucci Mane, Future, T.I.,
-Young Thug) in a 2×2 grid of live clips with vote numbers, a fast full-screen cut on each name, 3D cards, word-by-word
+Young Thug): their clips play full screen in the background (darkened), their photos stay in front as 3D cards in
+a 2×2 grid with vote numbers, a big card on each name as he says it, 3D cards, word-by-word
 neon captions, his logo top left, library transitions, a synthesized trap beat underneath (no copyright).
 Clips: g1 Young Thug, g2 Future, g3 Gucci Mane (16:9, cropped to the artist); T.I. is a photo.
 His voice kept as recorded (limiter only).
@@ -46,13 +47,21 @@ def photo(path, fy=0.25):
     im = np.asarray(Image.open(path).convert("RGB"))[..., ::-1].astype(np.float32) / 255
     s = max(W / im.shape[1], H / im.shape[0]); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC)
     x0 = (im.shape[1] - W) // 2; y0 = int((im.shape[0] - H) * fy); return im[y0:y0 + H, x0:x0 + W]
-ARTISTS = [  # vote number, name, source
-    (1, "GUCCI MANE", Clip(f"{WORK}/g3.mp4", 0.0, 0.62)), (2, "FUTURE", Clip(f"{WORK}/g2.mp4", 36.0, 0.45, 1.45)),
-    (3, "T.I.", photo(f"{WORK}/ti.jpg", 0.2)), (4, "YOUNG THUG", Clip(f"{WORK}/g1.mp4", 3.0, 0.5))]
+def photo_card(path, w=400, h=530):
+    im = np.asarray(Image.open(path).convert("RGB"))[..., ::-1].astype(np.float32) / 255
+    sc = max(w / im.shape[1], h / im.shape[0]); im = cv2.resize(im, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
+    x0 = (im.shape[1] - w) // 2; y0 = int((im.shape[0] - h) * 0.15); im = im[y0:y0 + h, x0:x0 + w]
+    im[:6] = im[-6:] = im[:, :6] = im[:, -6:] = np.array(GOLD[::-1], np.float32) / 255
+    return glow_rgba(np.dstack([im[..., ::-1], np.ones((h, w), np.float32)]), GOLD, 18, 0.9)
+CLIPS = {1: Clip(f"{WORK}/g3.mp4", 0.0, 0.62), 2: Clip(f"{WORK}/g2.mp4", 36.0, 0.45, 1.45), 4: Clip(f"{WORK}/g1.mp4", 3.0, 0.5)}
+ARTISTS = [(1, "GUCCI MANE", "gucci.jpg"), (2, "FUTURE", "future.jpg"), (3, "T.I.", "ti.jpg"), (4, "YOUNG THUG", "thug.webp")]
+CARDS = {n: photo_card(f"{WORK}/{f}") for n, _, f in ARTISTS}
+BIG = {n: photo_card(f"{WORK}/{f}", 620, 820) for n, _, f in ARTISTS}
+TI_BG = photo(f"{WORK}/ti.jpg", 0.2)
 NAME_T = {1: 9.82, 2: 10.78, 3: 11.26, 4: 11.90}       # when he says each name
 NAMES = {n: neon(name, 120, YEL)[0] for n, name, _ in ARTISTS}
-NUMS = {n: neon(str(n), 170, GOLD)[0] for n, _, _ in ARTISTS}
-SMALL = {n: neon(name, 66, WHT)[0] for n, name, _ in ARTISTS}
+NUMS = {n: neon(str(n), 150, GOLD)[0] for n, _, _ in ARTISTS}
+SMALL = {n: neon(name, 64, WHT)[0] for n, name, _ in ARTISTS}
 
 def popk(t, t0): return 1 + 0.3 * max(0, 1 - (t - t0) / 0.12) ** 2
 def card(img, im, t, t0, y):
@@ -65,37 +74,41 @@ SAIS, _ = neon("MOI JE SAIS PAS…", 110, WHT)
 VOTE = block("VOTE EN", "COMMENTAIRE", 1000, 520)
 GOATN, _ = neon("ATLANTA", 120, RED)
 LOGO_S = rgba_file(os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png"), 200)
-CELLS = [(0, 0), (540, 0), (0, 960), (540, 960)]
+POS = {1: (290, 640), 2: (790, 640), 3: (290, 1230), 4: (790, 1230)}
 
-def grid(frames, t, hi=None, dim=0.75):
-    img = np.zeros((H, W, 3), np.float32)
-    for j, (n, _, _) in enumerate(ARTISTS):
-        x, y = CELLS[j]; c = cv2.resize(frames[n], (540, 960), interpolation=cv2.INTER_AREA)
-        a = 1.0 if hi in (None, n) else 0.35
-        img[y:y + 960, x:x + 540] = c * a * dim if hi is None else c * a
-        paste(img, NUMS[n], x + 460, y + 110, 1.0); paste(img, SMALL[n], x + 270, y + 900, 1.0)
-    cv2.line(img, (540, 0), (540, H), (0.2, 0.2, 1.0), 6); cv2.line(img, (0, 960), (W, 960), (0.2, 0.2, 1.0), 6)
-    return img
+def background(t, frames):
+    """Their clips full screen behind the cards: the named artist during his name, otherwise the three clips in turn."""
+    if 9.5 <= t < 13.1:
+        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1])
+        return (TI_BG if n == 3 else frames[n]) * 0.5
+    return frames[(1, 2, 4)[int(t / 2.4) % 3]] * 0.42
+
+def grid(img, t, hi=None, t_in=None):
+    for n, _, _ in ARTISTS:
+        x, y = POS[n]; ti = (t_in or 0) + (n - 1) * 0.12
+        if t_in is not None and t < ti: continue
+        a = 1.0 if hi in (None, n) else 0.35; sc = (1.08 if hi == n else 1.0) * (popk(t, ti) if t_in is not None else 1.0)
+        sw = 0.02 * np.sin(t * 2.2 + n)                                    # light float
+        paste(img, CARDS[n], x, y + 12 * sw / 0.02 * 0.4, sc, a)
+        paste(img, NUMS[n], x + 165, y - 225, sc, a); paste(img, SMALL[n], x, y + 310, 1.0, a)
 
 def draw(t, frames):
-    if t < 1.84:
-        img = bg("red", t); card(img, Q, t, 0.1, 900)
+    img = background(t, frames)
+    if t < 1.84: card(img, Q, t, 0.1, 900)
     elif t < 9.50:
-        img = grid(frames, t, dim=0.45); card(img, HOOK, t, 1.88, 960)
-        if t >= 6.44: paste(img, GOATN, W / 2, 1300, popk(t, 6.44))
-    elif t < 13.10:                                                     # full-screen cut on each name
-        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); tt = NAME_T[n]
-        img = frames[n].copy(); k = t - tt
-        img = cv2.warpAffine(img, cv2.getRotationMatrix2D((W / 2, H / 2), 0, 1.0 + 0.06 * max(0, 1 - k / 0.2)), (W, H), borderMode=cv2.BORDER_REFLECT)
-        paste(img, NAMES[n], W / 2, 1350, popk(t, tt)); paste(img, NUMS[n], W / 2, 1130, popk(t, tt))
+        grid(img, t, t_in=1.84); card(img, HOOK, t, 1.88, 960) if t < 6.44 else paste(img, GOATN, W / 2, 935, popk(t, 6.44))
+    elif t < 13.10:                                                     # a big card on each name
+        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); tt = NAME_T[n]; k = t - tt
+        paste(img, BIG[n], W / 2, 860, popk(t, tt) * (1 + 0.02 * k)); paste(img, NUMS[n], W / 2 + 270, 430, popk(t, tt))
+        paste(img, NAMES[n], W / 2, 1390, popk(t, tt))
     elif t < 21.90:
         hi = (1, 2, 3, 4)[int((t - 13.1) / 0.6) % 4] if t < 17.0 else None     # « face à face »: each lights up in turn
-        img = grid(frames, t, hi=hi, dim=0.6)
-        if t >= 17.34: card(img, SELON, t, 17.34, 960)
+        grid(img, t, hi=hi)
+        if t >= 17.34: card(img, SELON, t, 17.34, 935)
     elif t < 25.26:
-        img = grid(frames, t, dim=0.4); paste(img, SAIS, W / 2, 960, popk(t, 21.90))
+        grid(img, t); paste(img, SAIS, W / 2, 935, popk(t, 21.90))
     else:
-        img = grid(frames, t, dim=0.4); card(img, VOTE, t, 25.26, 960)
+        grid(img, t); card(img, VOTE, t, 25.26, 935)
         if t > DUR - 0.4: img *= max(0.0, (DUR - t) / 0.4)
     paste(img, LOGO_S, 130, 130)
     return img
@@ -118,7 +131,7 @@ WHITE = {"gucci", "mane,", "future,", "t.i.,", "young", "thug.", "d'atlanta", "d
 REDW = {"question", "goat", "commentaire"}
 for w in words:
     if 9.5 <= w["s"] < 13.1: continue                                  # the names are already on screen
-    y = 1560
+    y = 1700
     lw = w["w"].lower()
     col = r"\c&H002A2AFF&\3c&H002A2AFF&" if lw in REDW else (r"\c&H00FFFFFF&\3c&H00FFFFFF&" if lw in WHITE else "")
     txt = w["w"].upper().strip(",.!…: ") or w["w"]
@@ -142,15 +155,14 @@ enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_f
     "-c:v", "libx264", "-preset", "medium", "-crf", "20", VIDEO_ONLY], stdin=subprocess.PIPE)
 for n in range(N):
     t = n / FPS
-    frames = {m: (src.next() if isinstance(src, Clip) else src) for m, _, src in ARTISTS}
+    frames = {m: c.next() for m, c in CLIPS.items()}
     img = draw(t, frames)
     for t0, name in TRANS:
         fr, pk = TR[name]; j = int(round((t - (t0 - pk)) * FPS))
         if 0 <= j < len(fr): img = 1 - (1 - img) * (1 - fr[j].astype(np.float32) / 255)
     enc.stdin.write((np.clip(img, 0, 1) * 255).astype(np.uint8).tobytes())
 enc.stdin.close(); enc.wait()
-for _, _, src in ARTISTS:
-    if isinstance(src, Clip): src.p.kill()
+for c in CLIPS.values(): c.p.kill()
 
 # ---------- sound: voice as recorded + synthesized trap beat (low) + SFX ----------
 SR = 48000; L = int(DUR * SR) + SR; bed = np.zeros(L, np.float32); fx = np.zeros(L, np.float32)
