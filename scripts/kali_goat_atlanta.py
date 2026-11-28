@@ -1,0 +1,195 @@
+"""« Qui est le GOAT d'Atlanta ? » poll Short (Kali style): his voice note, the four rappers he names (Gucci Mane, Future, T.I.,
+Young Thug) in a 2×2 grid of live clips with vote numbers, a fast full-screen cut on each name, 3D cards, word-by-word
+neon captions, his logo top left, library transitions, a synthesized trap beat underneath (no copyright).
+Clips: g1 Young Thug, g2 Future, g3 Gucci Mane (16:9, cropped to the artist); T.I. is a photo.
+His voice kept as recorded (limiter only).
+usage: kali_goat_atlanta.py WORK OUT.mp4   (WORK: voix.mp3, w.json, g1/g2/g3.mp4, gucci.jpg, future.jpg, ti.jpg, thug.webp)"""
+import sys, os, json, subprocess, numpy as np, cv2
+from scipy.signal import butter, sosfilt
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kali_fx import W, H, FPS, LIB, ANTON, YEL, RED, WHT, GRN, GOLD, paste, neon, stack, rgba_file, glow_rgba, bg, block
+
+WORK, OUT = sys.argv[1:3]
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+VOICE = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{WORK}/voix.mp3"]))
+DUR = VOICE + 0.4; N = int(DUR * FPS)
+
+# ---------- captions ----------
+REN = [(4.84, "GOAT"), (7.88, "GOAT"), (10.38, "Mane,"), (11.26, "T.I.,"), (12.38, "Thug."), (14.38, "je sais"), (14.62, "que cette"),
+       (15.34, "est"), (15.58, "pertinente,"), (16.30, "mais"), (18.94, "GOAT")]
+RM = [14.54, 26.46]
+NOCAP = [(28.8, 29.3)]                         # the end of « pour vous servir » is unclear
+words = []
+for w in json.load(open(f"{WORK}/w.json")):
+    if any(abs(w["s"] - t) < 0.05 for t in RM) or any(a <= w["s"] < b for a, b in NOCAP): continue
+    w = dict(w)
+    for t, txt in REN:
+        if abs(w["s"] - t) < 0.05: w["w"] = txt
+    words.append(w)
+for i, w in enumerate(words):
+    nxt = words[i + 1]["s"] if i + 1 < len(words) else DUR
+    w["e"] = min(nxt, w["s"] + 0.12 + 0.065 * len(w["w"]))
+
+# ---------- the four artists: streamed clips (one frame per output frame) or photo ----------
+class Clip:
+    def __init__(s, path, start, cx, gamma=1.0):
+        vf = f"fps={FPS},scale=-2:{H}:flags=lanczos,crop={W}:{H}:(iw-{W})*{cx}:0,eq=contrast=1.05:saturation=1.12:gamma={gamma}"
+        s.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(start), "-i", path, "-an", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+                               stdout=subprocess.PIPE)
+        s.last = np.zeros((H, W, 3), np.float32)
+    def next(s):
+        raw = s.p.stdout.read(W * H * 3)
+        if len(raw) == W * H * 3: s.last = np.frombuffer(raw, np.uint8).reshape(H, W, 3).astype(np.float32) / 255
+        return s.last
+def photo(path, fy=0.25):
+    im = np.asarray(Image.open(path).convert("RGB"))[..., ::-1].astype(np.float32) / 255
+    s = max(W / im.shape[1], H / im.shape[0]); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC)
+    x0 = (im.shape[1] - W) // 2; y0 = int((im.shape[0] - H) * fy); return im[y0:y0 + H, x0:x0 + W]
+ARTISTS = [  # vote number, name, source
+    (1, "GUCCI MANE", Clip(f"{WORK}/g3.mp4", 0.0, 0.62)), (2, "FUTURE", Clip(f"{WORK}/g2.mp4", 36.0, 0.45, 1.45)),
+    (3, "T.I.", photo(f"{WORK}/ti.jpg", 0.2)), (4, "YOUNG THUG", Clip(f"{WORK}/g1.mp4", 3.0, 0.5))]
+NAME_T = {1: 9.82, 2: 10.78, 3: 11.26, 4: 11.90}       # when he says each name
+NAMES = {n: neon(name, 120, YEL)[0] for n, name, _ in ARTISTS}
+NUMS = {n: neon(str(n), 170, GOLD)[0] for n, _, _ in ARTISTS}
+SMALL = {n: neon(name, 66, WHT)[0] for n, name, _ in ARTISTS}
+
+def popk(t, t0): return 1 + 0.3 * max(0, 1 - (t - t0) / 0.12) ** 2
+def card(img, im, t, t0, y):
+    k = t - t0
+    if k >= 0: paste(img, im, W / 2, y, 0.55 + 0.55 * min(k / 0.12, 1) - 0.1 * min(max(k - 0.12, 0) / 0.1, 1))
+Q = block("UNE QUESTION", "POUR VOUS", 1000, 520)
+HOOK = block("QUI EST LE GOAT", "D'ATLANTA ?", 1000, 560)
+SELON = block("SELON", "VOUS ?", 900, 520)
+SAIS, _ = neon("MOI JE SAIS PAS…", 110, WHT)
+VOTE = block("VOTE EN", "COMMENTAIRE", 1000, 520)
+GOATN, _ = neon("ATLANTA", 120, RED)
+LOGO_S = rgba_file(os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png"), 200)
+CELLS = [(0, 0), (540, 0), (0, 960), (540, 960)]
+
+def grid(frames, t, hi=None, dim=0.75):
+    img = np.zeros((H, W, 3), np.float32)
+    for j, (n, _, _) in enumerate(ARTISTS):
+        x, y = CELLS[j]; c = cv2.resize(frames[n], (540, 960), interpolation=cv2.INTER_AREA)
+        a = 1.0 if hi in (None, n) else 0.35
+        img[y:y + 960, x:x + 540] = c * a * dim if hi is None else c * a
+        paste(img, NUMS[n], x + 460, y + 110, 1.0); paste(img, SMALL[n], x + 270, y + 900, 1.0)
+    cv2.line(img, (540, 0), (540, H), (0.2, 0.2, 1.0), 6); cv2.line(img, (0, 960), (W, 960), (0.2, 0.2, 1.0), 6)
+    return img
+
+def draw(t, frames):
+    if t < 1.84:
+        img = bg("red", t); card(img, Q, t, 0.1, 900)
+    elif t < 9.50:
+        img = grid(frames, t, dim=0.45); card(img, HOOK, t, 1.88, 960)
+        if t >= 6.44: paste(img, GOATN, W / 2, 1300, popk(t, 6.44))
+    elif t < 13.10:                                                     # full-screen cut on each name
+        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); tt = NAME_T[n]
+        img = frames[n].copy(); k = t - tt
+        img = cv2.warpAffine(img, cv2.getRotationMatrix2D((W / 2, H / 2), 0, 1.0 + 0.06 * max(0, 1 - k / 0.2)), (W, H), borderMode=cv2.BORDER_REFLECT)
+        paste(img, NAMES[n], W / 2, 1350, popk(t, tt)); paste(img, NUMS[n], W / 2, 1130, popk(t, tt))
+    elif t < 21.90:
+        hi = (1, 2, 3, 4)[int((t - 13.1) / 0.6) % 4] if t < 17.0 else None     # « face à face »: each lights up in turn
+        img = grid(frames, t, hi=hi, dim=0.6)
+        if t >= 17.34: card(img, SELON, t, 17.34, 960)
+    elif t < 25.26:
+        img = grid(frames, t, dim=0.4); paste(img, SAIS, W / 2, 960, popk(t, 21.90))
+    else:
+        img = grid(frames, t, dim=0.4); card(img, VOTE, t, 25.26, 960)
+        if t > DUR - 0.4: img *= max(0.0, (DUR - t) / 0.4)
+    paste(img, LOGO_S, 130, 130)
+    return img
+
+# ---------- captions ----------
+def ts(t): return f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
+ass = [f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: G,Anton,130,&H6000E5FF,&H0000E5FF,&H8000C8FF,&H00000000,0,0,0,0,100,100,1,0,1,10,0,5,40,40,0,1
+Style: W,Anton,130,&H0000E5FF,&H0000E5FF,&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,4,3,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"""]
+WHITE = {"gucci", "mane,", "future,", "t.i.,", "young", "thug.", "d'atlanta", "d'atlanta.", "goat"}
+REDW = {"question", "goat", "commentaire"}
+for w in words:
+    if 9.5 <= w["s"] < 13.1: continue                                  # the names are already on screen
+    y = 1560
+    lw = w["w"].lower()
+    col = r"\c&H002A2AFF&\3c&H002A2AFF&" if lw in REDW else (r"\c&H00FFFFFF&\3c&H00FFFFFF&" if lw in WHITE else "")
+    txt = w["w"].upper().strip(",.!…: ") or w["w"]
+    pp = r"\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,150,\fscx100\fscy100)"
+    ass.append(f"Dialogue: 0,{ts(w['s'])},{ts(max(w['e'], w['s'] + 0.15))},G,,0,0,0,,{{\\an5\\pos(540,{y}){col}\\blur14{pp}}}{txt}")
+    ass.append(f"Dialogue: 1,{ts(w['s'])},{ts(max(w['e'], w['s'] + 0.15))},W,,0,0,0,,{{\\an5\\pos(540,{y}){col.split(chr(92) + '3c')[0] if col else ''}{pp}}}{txt}")
+open(f"{WORK}/caps.ass", "w").write("\n".join(ass) + "\n")
+
+# ---------- transitions ----------
+def trans(name):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(LIB, "transitions", name), "-vf", f"fps={FPS},scale=-2:{H},crop={W}:{H}",
+                          "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
+TR = {"burn": (trans("burn-transition-12.mp4"), 11 / 30), "red": (trans("red-flash-39.mp4"), 17 / 30),
+      "bw": (trans("bw-flash-33.mp4"), 4 / 23.976), "light": (trans("light-flash-23.mp4"), 5 / 23.976)}
+TRANS = [(1.84, "red"), (9.82, "light"), (10.78, "bw"), (11.26, "light"), (11.90, "bw"), (13.10, "burn"), (25.26, "red")]
+
+VIDEO_ONLY = f"{WORK}/video_only.mp4"
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+    "-vf", f"vignette=angle=PI/6,noise=alls=3:allf=t+u,ass={WORK}/caps.ass:fontsdir={os.path.dirname(ANTON)},format=yuv420p",
+    "-c:v", "libx264", "-preset", "medium", "-crf", "20", VIDEO_ONLY], stdin=subprocess.PIPE)
+for n in range(N):
+    t = n / FPS
+    frames = {m: (src.next() if isinstance(src, Clip) else src) for m, _, src in ARTISTS}
+    img = draw(t, frames)
+    for t0, name in TRANS:
+        fr, pk = TR[name]; j = int(round((t - (t0 - pk)) * FPS))
+        if 0 <= j < len(fr): img = 1 - (1 - img) * (1 - fr[j].astype(np.float32) / 255)
+    enc.stdin.write((np.clip(img, 0, 1) * 255).astype(np.uint8).tobytes())
+enc.stdin.close(); enc.wait()
+for _, _, src in ARTISTS:
+    if isinstance(src, Clip): src.p.kill()
+
+# ---------- sound: voice as recorded + synthesized trap beat (low) + SFX ----------
+SR = 48000; L = int(DUR * SR) + SR; bed = np.zeros(L, np.float32); fx = np.zeros(L, np.float32)
+def place(buf, snd, t, g):
+    i0 = max(int(t * SR), 0); n = min(len(snd), len(buf) - i0)
+    if n > 0: buf[i0:i0 + n] += snd[:n] * g
+tt = lambda d: np.arange(int(d * SR)) / SR
+rng = np.random.default_rng(11)
+def filt(x, kind, f): return sosfilt(butter(4, f, kind, fs=SR, output="sos"), x).astype(np.float32)
+def s808(f, d=0.6):
+    t_ = tt(d); fr = f * (1 + 1.6 * np.exp(-t_ * 28)); return (np.tanh(np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t_ / 0.3) * 2.2) * 0.8).astype(np.float32)
+def clap():
+    t_ = tt(0.3); return filt(rng.normal(0, 1, len(t_)).astype(np.float32) * np.exp(-t_ * 22).astype(np.float32), "bandpass", [900, 5000]) * 0.5
+def hat(d=0.05): t_ = tt(d); return filt(rng.normal(0, 1, len(t_)).astype(np.float32) * np.exp(-t_ * 70).astype(np.float32), "highpass", 7000) * 0.22
+def pad(d, freqs):
+    t_ = tt(d); x = sum(np.sin(2 * np.pi * f * t_) for f in freqs); env = np.minimum(1, t_ / 0.3) * np.minimum(1, (d - t_) / 0.3)
+    return (x * env * 0.05).astype(np.float32)
+B = 60 / 140; ROOTS = [(36.7, (146.8, 174.6, 220.0)), (36.7, (146.8, 174.6, 220.0)), (32.7, (130.8, 155.6, 196.0)), (34.6, (138.6, 164.8, 207.7))]
+for bar in range(int(VOICE / (4 * B)) + 1):
+    t0 = bar * 4 * B
+    if t0 >= VOICE: break
+    r, ch = ROOTS[bar % 4]; place(bed, pad(4 * B, ch), t0, 1.0)
+    if t0 < 1.8: continue
+    for bo in (0, 1.5, 2.5): place(bed, s808(r), t0 + bo * B, 0.8)
+    for c in (1, 3): place(bed, clap(), t0 + c * B, 0.7)
+    for h in range(8): place(bed, hat(), t0 + h * B / 2, 0.8 if h % 2 == 0 else 0.5)
+bed[int(VOICE * SR):] *= np.exp(-np.arange(L - int(VOICE * SR)) / SR / 0.3)
+def load(p):
+    return np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", p, "-vn", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32).copy()
+S = lambda f: os.path.join(LIB, "sfx", f)
+hit = load(S("synth-hit.wav")); wh = [load(S(f"whoosh-{m}.mp3")) for m in (1, 2, 3, 4)]
+for m, (t0, _) in enumerate(TRANS): place(fx, wh[m % 4], t0 - 0.13, 0.2)
+for t0 in (0.1, 1.88, 6.44, 17.34, 25.26): place(fx, hit, t0, 0.45)
+for t0 in NAME_T.values(): place(fx, load(S("camera-shutter-short.mp3")), t0, 0.4)
+voice = load(f"{WORK}/voix.mp3"); ref = np.sqrt(np.mean(voice ** 2))
+mix = np.zeros(L, np.float32); mix[:len(voice)] += voice
+mix += bed * (ref * 0.35 / (np.sqrt(np.mean(bed[:len(voice)] ** 2)) + 1e-9)) + fx
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-filter_complex",
+    "[1:a]alimiter=limit=0.89:level=false,aformat=sample_fmts=s16:channel_layouts=stereo[a]", "-map", "0:v", "-map", "[a]",
+    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-cutoff", "18000", "-ar", "48000", "-movflags", "+faststart", "-shortest", OUT],
+    input=mix[:int(DUR * SR)].tobytes(), check=True)
+print("done", OUT, f"{DUR:.1f}s")
