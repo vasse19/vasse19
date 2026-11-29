@@ -14,7 +14,13 @@ WORK, OUT = sys.argv[1:3]
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 EXT = os.path.join(REPO, "assets/extraits/musique")
 VOICE = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{WORK}/voix.mp3"]))
-DUR = VOICE + 0.3; N = int(DUR * FPS)
+# his new intro (« Yessir ! », intro.mp3) replaces the first « Yessir » of the voice note: the edit is built on the voice
+# note's timeline (voice time) and mapped to output time with tv()/to()
+I0, V0 = 2.07, 1.60                            # end of the new intro / where the voice note resumes (« c'est le Big Vass »)
+OFF = I0 - V0
+def tv(t): return t * V0 / I0 if t < I0 else t - OFF          # output time -> voice time
+def to(t): return t * I0 / V0 if t < V0 else t + OFF          # voice time -> output time
+DUR = VOICE + 0.3 + OFF; N = int(DUR * FPS)
 ORANGE = (255, 140, 30)
 
 # ---------- captions ----------
@@ -136,8 +142,9 @@ Style: W,Anton,130,&H0000E5FF,&H0000E5FF,&H00000000,&H99000000,0,0,0,0,100,100,1
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"""]
 WHITE = {"himra", "big vass", "ebimpé.", "tiktok", "stade"}
 REDW = {"60 000", "fosse", "ouf,", "ouf.", "décembre", "places,", "places.", "offrirai"}
+words = [{"w": "Yessir !", "s": 0.16, "e": 1.95}] + [dict(w, s=to(w["s"]), e=to(w["e"])) for w in words if w["s"] >= V0]
 for w in words:
-    y = {'stade': 1790, 'end': 1790, 'proof': 1810}.get(SCENES[scene(w['s'])[0]][1], 1700)
+    y = {'stade': 1790, 'end': 1790, 'proof': 1810}.get(SCENES[scene(tv(w['s']))[0]][1], 1700)
     lw = w["w"].lower()
     col = r"\c&H002A2AFF&\3c&H002A2AFF&" if lw in REDW else (r"\c&H00FFFFFF&\3c&H00FFFFFF&" if lw in WHITE else "")
     txt = w["w"].upper().strip(",.…: ") or w["w"]
@@ -160,7 +167,7 @@ enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_f
     "-vf", f"vignette=angle=PI/6,noise=alls=3:allf=t+u,ass={WORK}/caps.ass:fontsdir={os.path.dirname(ANTON)},format=yuv420p",
     "-c:v", "libx264", "-preset", "medium", "-crf", "20", VIDEO_ONLY], stdin=subprocess.PIPE)
 for n in range(N):
-    t = n / FPS; img = draw(t); i, k = scene(t)
+    t = tv(n / FPS); img = draw(t); i, k = scene(t)
     if 0 < k < 0.07 and t > 0.1: img = np.clip(img + (0.07 - k) / 0.07 * 0.45, 0, 1)
     for t0, name in TRANS:
         fr, pk = TR[name]; j = int(round((t - (t0 - pk)) * FPS))
@@ -171,6 +178,7 @@ enc.stdin.close(); enc.wait()
 # ---------- sound: voice as recorded + synthesized trap beat (low) + SFX ----------
 SR = 48000; L = int(DUR * SR) + SR; bed = np.zeros(L, np.float32); fx = np.zeros(L, np.float32)
 def place(buf, snd, t, g):
+    if buf is fx: t = to(t)                                            # SFX are placed in voice time
     i0 = max(int(t * SR), 0); n = min(len(snd), len(buf) - i0)
     if n > 0: buf[i0:i0 + n] += snd[:n] * g
 tt = lambda d: np.arange(int(d * SR)) / SR
@@ -185,14 +193,14 @@ def pad(d, freqs):
     t_ = tt(d); x = sum(np.sin(2 * np.pi * f * t_) for f in freqs); env = np.minimum(1, t_ / 0.3) * np.minimum(1, (d - t_) / 0.3)
     return (x * env * 0.05).astype(np.float32)
 B = 60 / 140; ROOTS = [(41.2, (164.8, 196.0, 246.9)), (41.2, (164.8, 196.0, 246.9)), (36.7, (146.8, 174.6, 220.0)), (38.9, (155.6, 185.0, 233.1))]
-for bar in range(int(VOICE / (4 * B)) + 1):
+for bar in range(int((VOICE + OFF) / (4 * B)) + 1):
     t0 = bar * 4 * B
-    if t0 >= VOICE: break
+    if t0 >= (VOICE + OFF): break
     r, ch = ROOTS[bar % 4]; place(bed, pad(4 * B, ch), t0, 1.0)
     for bo in (0, 1.5, 2.5): place(bed, s808(r), t0 + bo * B, 0.8)
     for c in (1, 3): place(bed, clap(), t0 + c * B, 0.7)
     for h in range(8): place(bed, hat(), t0 + h * B / 2, 0.8 if h % 2 == 0 else 0.5)
-bed[int(VOICE * SR):] *= np.exp(-np.arange(L - int(VOICE * SR)) / SR / 0.3)
+bed[int((VOICE + OFF) * SR):] *= np.exp(-np.arange(L - int((VOICE + OFF) * SR)) / SR / 0.3)
 def load(p, ss=0.0, d=None):
     cmd = ["ffmpeg", "-v", "error", "-ss", str(ss)] + (["-t", str(d)] if d else []) + ["-i", p, "-vn", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]
     return np.frombuffer(subprocess.check_output(cmd), np.float32).copy()
@@ -203,6 +211,10 @@ for t0 in (0.08, 4.72, 14.02, 26.62, 30.74, 35.74): place(fx, hit, t0, 0.45)
 mc = load(S("money-counter.mp3"), 0.6, 1.3); mc[-int(0.1 * SR):] *= np.linspace(1, 0, int(0.1 * SR)); place(fx, mc, 7.10, 0.45)
 place(fx, load(S("cash-ding.mp3")), 8.35, 0.45); [place(fx, load(S("camera-shutter-short.mp3")), t0, 0.45) for t0 in (6.86, 24.54)]
 voice = load(f"{WORK}/voix.mp3"); ref = np.sqrt(np.mean(voice ** 2))
+intro = load(f"{WORK}/intro.mp3")[:int(I0 * SR)]
+intro *= ref * 1.6 / (np.sqrt(np.mean(intro[int(0.1 * SR):int(2.0 * SR)] ** 2)) + 1e-9)   # it came in very hot (clipping): brought ~4 dB above his voice
+rest = voice[int(V0 * SR):].copy(); n_ = int(0.02 * SR); rest[:n_] *= np.linspace(0, 1, n_); intro[-n_:] *= np.linspace(1, 0, n_)
+voice = np.concatenate([intro, rest]).astype(np.float32)
 mix = np.zeros(L, np.float32); mix[:len(voice)] += voice
 mix += bed * (ref * 0.33 / (np.sqrt(np.mean(bed[:len(voice)] ** 2)) + 1e-9)) + fx
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-filter_complex",
