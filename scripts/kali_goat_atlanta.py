@@ -12,18 +12,20 @@ from kali_fx import W, H, FPS, LIB, ANTON, YEL, RED, WHT, GRN, GOLD, paste, neon
 
 WORK, OUT = sys.argv[1:3]
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-VOICE = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{WORK}/voix.mp3"]))
+GAP = (26.7, 27.42)                     # his ~1 s pause before « Young Thug », cut (he pointed out the blank)
+VOICE = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{WORK}/voix.mp3"])) - (GAP[1] - GAP[0])
 DUR = VOICE + 0.4; N = int(DUR * FPS)
 
 # ---------- captions ----------
 REN = [(6.48, "que :"), (8.16, "GOAT"), (10.24, "GOAT"), (12.50, "Jeezy,"), (14.10, "Mane,"), (14.58, "T.I.,"), (16.66, "Young Thug."),
-       (23.56, "Mane,"), (27.48, "Young"), (28.04, "Thug."), (29.74, "Big Vass"), (30.62, "on"), (30.78, "se dit")]
-RM = [12.90, 29.90]
+       (23.56, "Mane,"), (26.76, "Young"), (27.32, "Thug."), (29.02, "Big Vass"), (29.90, "on"), (30.06, "se dit")]
+RM = [12.90, 29.90]                            # times in the original recording (before the cut)
 NOCAP = []
 words = []
 for w in json.load(open(f"{WORK}/w.json")):
     if any(abs(w["s"] - t) < 0.05 for t in RM) or any(a <= w["s"] < b for a, b in NOCAP): continue
     w = dict(w)
+    if w["s"] >= GAP[1]: w["s"] -= GAP[1] - GAP[0]
     for t, txt in REN:
         if abs(w["s"] - t) < 0.05: w["w"] = txt
     words.append(w)
@@ -76,14 +78,14 @@ GOATN, _ = neon("ATLANTA", 120, RED)
 SANS, _ = neon("SANS GUCCI MANE…", 100, WHT)
 LOGO_S = rgba_file(os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png"), 200)
 POS = {1: (190, 640), 2: (540, 640), 3: (890, 640), 4: (365, 1200), 5: (715, 1200)}
-T_NAMES, T_FACE, T_SANS, T_VOTE = 12.0, 18.0, 22.6, 28.86
+T_NAMES, T_FACE, T_SANS, T_VOTE = 12.0, 18.0, 22.6, 28.14
 
 def bg_of(n, frames): return PHOTO_BG[n] if n in PHOTO_BG else frames[n]
 def background(t, frames):
     """Their clips full screen behind the cards: the named artist during his name, Gucci for « sans Gucci », else in turn."""
     if T_NAMES <= t < T_FACE:
         n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); return bg_of(n, frames) * 0.5
-    if T_SANS <= t < T_VOTE: return frames[2] * 0.42
+    if T_SANS <= t < T_VOTE: return frames[2] * 0.28                  # the pool shots are very bright: darker here
     return frames[(2, 4, 5)[int(t / 2.4) % 3]] * 0.42
 
 def grid(img, t, hi=None, t_in=None):
@@ -120,7 +122,7 @@ def draw(t, frames):
     elif t < T_VOTE:                                                    # « sans Gucci Mane, pas de Future, pas de Young Thug »
         paste(img, MID[2], W / 2, 560, popk(t, T_SANS)); paste(img, SMALL[2], W / 2, 860)
         paste(img, SANS, W / 2, 980, popk(t, 22.68))
-        for n, ts_, x in ((4, 24.84, 290), (5, 27.48, 790)):
+        for n, ts_, x in ((4, 24.84, 290), (5, 26.76, 790)):
             if t < ts_ - 0.4: continue
             arrow(img, (W / 2, 1040), (x, 1130), min((t - ts_ + 0.4) / 0.35, 1))
             if t >= ts_: paste(img, MID[n], x, 1420, popk(t, ts_)); paste(img, SMALL[n], x, 1720)
@@ -164,7 +166,7 @@ def trans(name):
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
 TR = {"burn": (trans("burn-transition-12.mp4"), 11 / 30), "red": (trans("red-flash-39.mp4"), 17 / 30),
       "bw": (trans("bw-flash-33.mp4"), 4 / 23.976), "light": (trans("light-flash-23.mp4"), 5 / 23.976)}
-TRANS = [(6.88, "red"), (12.50, "light"), (13.54, "bw"), (14.58, "light"), (15.54, "bw"), (16.66, "light"), (18.0, "burn"), (22.6, "red"), (28.86, "burn")]
+TRANS = [(6.88, "red"), (12.50, "light"), (13.54, "bw"), (14.58, "light"), (15.54, "bw"), (16.66, "light"), (18.0, "burn"), (22.6, "red"), (28.14, "burn")]
 
 VIDEO_ONLY = f"{WORK}/video_only.mp4"
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -212,9 +214,10 @@ def load(p):
 S = lambda f: os.path.join(LIB, "sfx", f)
 hit = load(S("synth-hit.wav")); wh = [load(S(f"whoosh-{m}.mp3")) for m in (1, 2, 3, 4)]
 for m, (t0, _) in enumerate(TRANS): place(fx, wh[m % 4], t0 - 0.13, 0.2)
-for t0 in (0.1, 6.88, 9.44, 20.84, 22.68, 24.84, 27.48, 28.86): place(fx, hit, t0, 0.45)
+for t0 in (0.1, 6.88, 9.44, 20.84, 22.68, 24.84, 26.76, 28.14): place(fx, hit, t0, 0.45)
 for t0 in NAME_T.values(): place(fx, load(S("camera-shutter-short.mp3")), t0, 0.4)
-voice = load(f"{WORK}/voix.mp3"); ref = np.sqrt(np.mean(voice ** 2))
+voice = load(f"{WORK}/voix.mp3"); g0, g1 = int(GAP[0] * SR), int(GAP[1] * SR); f_ = int(0.02 * SR)
+voice = np.concatenate([voice[:g0] * np.r_[np.ones(g0 - f_), np.linspace(1, 0, f_)], voice[g1:] * np.r_[np.linspace(0, 1, f_), np.ones(len(voice) - g1 - f_)]]).astype(np.float32); ref = np.sqrt(np.mean(voice ** 2))
 mix = np.zeros(L, np.float32); mix[:len(voice)] += voice
 mix += bed * (ref * 0.35 / (np.sqrt(np.mean(bed[:len(voice)] ** 2)) + 1e-9)) + fx
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-filter_complex",
