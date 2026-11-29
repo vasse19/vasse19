@@ -57,7 +57,7 @@ def card(img, im, t, t0, y):
     if k >= 0: paste(img, im, W / 2, y, 0.55 + 0.55 * min(k / 0.12, 1) - 0.1 * min(max(k - 0.12, 0) / 0.1, 1))
 
 SONGS = {  # n: (voice time it starts, title, artist, cover)
-    1: (7.36, "PRAY FOR ME", "OG MAHILET", "c1.png"), 2: (10.36, "MUFASSA", "SINDIKA", "c2.jpg"), 3: (13.46, "FLB", "WANTCHÉ", "c3.jpg"),
+    1: (7.36, "PRAY FOR ME", "OG MAHILET", "c3.jpg"), 2: (10.36, "MUFASSA", "SINDIKA", "c2.jpg"), 3: (13.46, "FLB", "WANTCHÉ", "c1.png"),
     4: (15.40, "PRADA BABE", "TRK", "c4.jpg"), 5: (17.60, "YOUNG RICH PAPI", "HIMRA", "c5.jpg")}
 T_END = 22.40
 IMS = {n: load_img(s[3]) for n, s in SONGS.items()}
