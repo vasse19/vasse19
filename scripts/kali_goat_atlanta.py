@@ -1,10 +1,9 @@
-"""« Qui est le GOAT d'Atlanta ? » poll Short (Kali style): his voice note, the four rappers he names (Gucci Mane, Future, T.I.,
-Young Thug): their clips play full screen in the background (darkened), their photos stay in front as 3D cards in
-a 2×2 grid with vote numbers, a big card on each name as he says it, 3D cards, word-by-word
-neon captions, his logo top left, library transitions, a synthesized trap beat underneath (no copyright).
-Clips: g1 Young Thug, g2 Future, g3 Gucci Mane (16:9, cropped to the artist); T.I. is a photo.
-His voice kept as recorded (limiter only).
-usage: kali_goat_atlanta.py WORK OUT.mp4   (WORK: voix.mp3, w.json, g1/g2/g3.mp4, gucci.jpg, future.jpg, ti.jpg, thug.webp)"""
+"""« Qui est le GOAT d'Atlanta ? » poll Short (Kali style): his voice note, the five rappers he names (Jeezy, Gucci Mane,
+T.I., Future, Young Thug): their clips play full screen in the background (darkened; photo for Jeezy and T.I.), their
+photos stay in front as 3D cards (3 + 2 grid) with vote numbers, a big card on each name as he says it, then the
+« sans Gucci Mane… » tree (Gucci → Future, Young Thug), 3D cards, word-by-word neon captions, his logo top left,
+library transitions, a synthesized trap beat underneath (no copyright). His voice kept as recorded (limiter only).
+usage: kali_goat_atlanta.py WORK OUT.mp4   (WORK: voix.mp3, w.json, g1 Thug / g2 Future / g3 Gucci .mp4, jeezy, gucci, ti, future, thug photos)"""
 import sys, os, json, subprocess, numpy as np, cv2
 from scipy.signal import butter, sosfilt
 from PIL import Image
@@ -17,10 +16,10 @@ VOICE = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries"
 DUR = VOICE + 0.4; N = int(DUR * FPS)
 
 # ---------- captions ----------
-REN = [(4.84, "GOAT"), (7.88, "GOAT"), (10.38, "Mane,"), (11.26, "T.I.,"), (12.38, "Thug."), (14.38, "je sais"), (14.62, "que cette"),
-       (15.34, "est"), (15.58, "pertinente,"), (16.30, "mais"), (18.94, "GOAT")]
-RM = [14.54, 26.46]
-NOCAP = [(28.8, 29.3)]                         # the end of « pour vous servir » is unclear
+REN = [(6.48, "que :"), (8.16, "GOAT"), (10.24, "GOAT"), (12.50, "Jeezy,"), (14.10, "Mane,"), (14.58, "T.I.,"), (16.66, "Young Thug."),
+       (23.56, "Mane,"), (27.48, "Young"), (28.04, "Thug."), (29.74, "Big Vass"), (30.62, "on"), (30.78, "se dit")]
+RM = [12.90, 29.90]
+NOCAP = []
 words = []
 for w in json.load(open(f"{WORK}/w.json")):
     if any(abs(w["s"] - t) < 0.05 for t in RM) or any(a <= w["s"] < b for a, b in NOCAP): continue
@@ -53,62 +52,80 @@ def photo_card(path, w=400, h=530):
     x0 = (im.shape[1] - w) // 2; y0 = int((im.shape[0] - h) * 0.15); im = im[y0:y0 + h, x0:x0 + w]
     im[:6] = im[-6:] = im[:, :6] = im[:, -6:] = np.array(GOLD[::-1], np.float32) / 255
     return glow_rgba(np.dstack([im[..., ::-1], np.ones((h, w), np.float32)]), GOLD, 18, 0.9)
-CLIPS = {1: Clip(f"{WORK}/g3.mp4", 0.0, 0.62), 2: Clip(f"{WORK}/g2.mp4", 36.0, 0.45, 1.45), 4: Clip(f"{WORK}/g1.mp4", 3.0, 0.5)}
-ARTISTS = [(1, "GUCCI MANE", "gucci.jpg"), (2, "FUTURE", "future.jpg"), (3, "T.I.", "ti.jpg"), (4, "YOUNG THUG", "thug.webp")]
-CARDS = {n: photo_card(f"{WORK}/{f}") for n, _, f in ARTISTS}
+CLIPS = {2: Clip(f"{WORK}/g3.mp4", 0.0, 0.62), 4: Clip(f"{WORK}/g2.mp4", 36.0, 0.45, 1.45), 5: Clip(f"{WORK}/g1.mp4", 3.0, 0.5)}
+ARTISTS = [(1, "JEEZY", "jeezy.jpg"), (2, "GUCCI MANE", "gucci.jpg"), (3, "T.I.", "ti.jpg"), (4, "FUTURE", "future.jpg"), (5, "YOUNG THUG", "thug.webp")]
+CARDS = {n: photo_card(f"{WORK}/{f}", 300, 400) for n, _, f in ARTISTS}
+MID = {n: photo_card(f"{WORK}/{f}", 380, 500) for n, _, f in ARTISTS}
 BIG = {n: photo_card(f"{WORK}/{f}", 620, 820) for n, _, f in ARTISTS}
-TI_BG = photo(f"{WORK}/ti.jpg", 0.2)
-NAME_T = {1: 9.82, 2: 10.78, 3: 11.26, 4: 11.90}       # when he says each name
+PHOTO_BG = {1: photo(f"{WORK}/jeezy.jpg", 0.2), 3: photo(f"{WORK}/ti.jpg", 0.2)}
+NAME_T = {1: 12.50, 2: 13.54, 3: 14.58, 4: 15.54, 5: 16.66}       # when he says each name
 NAMES = {n: neon(name, 120, YEL)[0] for n, name, _ in ARTISTS}
-NUMS = {n: neon(str(n), 150, GOLD)[0] for n, _, _ in ARTISTS}
-SMALL = {n: neon(name, 64, WHT)[0] for n, name, _ in ARTISTS}
+NUMS = {n: neon(str(n), 120, GOLD)[0] for n, _, _ in ARTISTS}
+BIGNUM = {n: neon(str(n), 160, GOLD)[0] for n, _, _ in ARTISTS}
+SMALL = {n: neon(name, 50, WHT)[0] for n, name, _ in ARTISTS}
 
 def popk(t, t0): return 1 + 0.3 * max(0, 1 - (t - t0) / 0.12) ** 2
 def card(img, im, t, t0, y):
     k = t - t0
     if k >= 0: paste(img, im, W / 2, y, 0.55 + 0.55 * min(k / 0.12, 1) - 0.1 * min(max(k - 0.12, 0) / 0.1, 1))
-Q = block("UNE QUESTION", "POUR VOUS", 1000, 520)
+Q = block("UNE QUESTION", "TRÈS DIFFICILE", 1000, 520)
 HOOK = block("QUI EST LE GOAT", "D'ATLANTA ?", 1000, 560)
-SELON = block("SELON", "VOUS ?", 900, 520)
-SAIS, _ = neon("MOI JE SAIS PAS…", 110, WHT)
+COMPLIQUE = block("C'EST VRAIMENT", "COMPLIQUÉ", 1000, 520)
 VOTE = block("VOTE EN", "COMMENTAIRE", 1000, 520)
 GOATN, _ = neon("ATLANTA", 120, RED)
+SANS, _ = neon("SANS GUCCI MANE…", 100, WHT)
 LOGO_S = rgba_file(os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png"), 200)
-POS = {1: (290, 640), 2: (790, 640), 3: (290, 1230), 4: (790, 1230)}
+POS = {1: (190, 640), 2: (540, 640), 3: (890, 640), 4: (365, 1200), 5: (715, 1200)}
+T_NAMES, T_FACE, T_SANS, T_VOTE = 12.0, 18.0, 22.6, 28.86
 
+def bg_of(n, frames): return PHOTO_BG[n] if n in PHOTO_BG else frames[n]
 def background(t, frames):
-    """Their clips full screen behind the cards: the named artist during his name, otherwise the three clips in turn."""
-    if 9.5 <= t < 13.1:
-        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1])
-        return (TI_BG if n == 3 else frames[n]) * 0.5
-    return frames[(1, 2, 4)[int(t / 2.4) % 3]] * 0.42
+    """Their clips full screen behind the cards: the named artist during his name, Gucci for « sans Gucci », else in turn."""
+    if T_NAMES <= t < T_FACE:
+        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); return bg_of(n, frames) * 0.5
+    if T_SANS <= t < T_VOTE: return frames[2] * 0.42
+    return frames[(2, 4, 5)[int(t / 2.4) % 3]] * 0.42
 
 def grid(img, t, hi=None, t_in=None):
     for n, _, _ in ARTISTS:
         x, y = POS[n]; ti = (t_in or 0) + (n - 1) * 0.12
         if t_in is not None and t < ti: continue
-        a = 1.0 if hi in (None, n) else 0.35; sc = (1.08 if hi == n else 1.0) * (popk(t, ti) if t_in is not None else 1.0)
-        sw = 0.02 * np.sin(t * 2.2 + n)                                    # light float
-        paste(img, CARDS[n], x, y + 12 * sw / 0.02 * 0.4, sc, a)
-        paste(img, NUMS[n], x + 165, y - 225, sc, a); paste(img, SMALL[n], x, y + 310, 1.0, a)
+        a = 1.0 if hi in (None, n) else 0.35; sc = (1.1 if hi == n else 1.0) * (popk(t, ti) if t_in is not None else 1.0)
+        yy = y + 5 * np.sin(t * 2.2 + n)                                    # light float
+        paste(img, CARDS[n], x, yy, sc, a); paste(img, NUMS[n], x + 115, yy - 170, sc, a); paste(img, SMALL[n], x, yy + 240, 1.0, a)
+
+def arrow(img, p0, p1, u):
+    """Neon arrow drawn from p0 towards p1 (u = 0..1 progress)."""
+    x = p0[0] + (p1[0] - p0[0]) * u; y = p0[1] + (p1[1] - p0[1]) * u
+    lay = np.zeros(img.shape[:2], np.float32); cv2.line(lay, tuple(map(int, p0)), (int(x), int(y)), 1.0, 14, cv2.LINE_AA)
+    if u >= 1:
+        d = np.array(p1, float) - np.array(p0, float); d /= np.linalg.norm(d); nrm = np.array([-d[1], d[0]])
+        tip = np.array(p1, float); pts = np.int32([tip, tip - d * 60 + nrm * 34, tip - d * 60 - nrm * 34]); cv2.fillPoly(lay, [pts], 1.0, cv2.LINE_AA)
+    g = cv2.GaussianBlur(lay, (0, 0), 10)[..., None]; col = np.array(GOLD[::-1], np.float32) / 255
+    img[:] = img * (1 - np.clip(lay[..., None], 0, 1)) + col * np.clip(lay[..., None] + g * 1.2, 0, 1)
 
 def draw(t, frames):
     img = background(t, frames)
-    if t < 1.84: card(img, Q, t, 0.1, 900)
-    elif t < 9.50:
-        grid(img, t, t_in=1.84); card(img, HOOK, t, 1.88, 960) if t < 6.44 else paste(img, GOATN, W / 2, 935, popk(t, 6.44))
-    elif t < 13.10:                                                     # a big card on each name
-        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); tt = NAME_T[n]; k = t - tt
-        paste(img, BIG[n], W / 2, 860, popk(t, tt) * (1 + 0.02 * k)); paste(img, NUMS[n], W / 2 + 270, 430, popk(t, tt))
+    if t < 6.88: card(img, Q, t, 0.1, 900)
+    elif t < T_NAMES:
+        grid(img, t, t_in=6.88); card(img, HOOK, t, 6.88, 935) if t < 9.44 else paste(img, GOATN, W / 2, 935, popk(t, 9.44))
+    elif t < T_FACE:                                                    # a big card on each name
+        n = max([m for m, tt in NAME_T.items() if tt <= t] or [1]); tt = NAME_T[n]; k = max(t - tt, 0)
+        paste(img, BIG[n], W / 2, 860, popk(t, tt) * (1 + 0.02 * k)); paste(img, BIGNUM[n], W / 2 + 270, 430, popk(t, tt))
         paste(img, NAMES[n], W / 2, 1390, popk(t, tt))
-    elif t < 21.90:
-        hi = (1, 2, 3, 4)[int((t - 13.1) / 0.6) % 4] if t < 17.0 else None     # « face à face »: each lights up in turn
+    elif t < T_SANS:
+        hi = (1, 2, 3, 4, 5)[int((t - T_FACE) / 0.55) % 5] if t < 20.6 else None     # « face à face »
         grid(img, t, hi=hi)
-        if t >= 17.34: card(img, SELON, t, 17.34, 935)
-    elif t < 25.26:
-        grid(img, t); paste(img, SAIS, W / 2, 935, popk(t, 21.90))
+        if t >= 20.84: card(img, COMPLIQUE, t, 20.84, 935)
+    elif t < T_VOTE:                                                    # « sans Gucci Mane, pas de Future, pas de Young Thug »
+        paste(img, MID[2], W / 2, 560, popk(t, T_SANS)); paste(img, SMALL[2], W / 2, 860)
+        paste(img, SANS, W / 2, 980, popk(t, 22.68))
+        for n, ts_, x in ((4, 24.84, 290), (5, 27.48, 790)):
+            if t < ts_ - 0.4: continue
+            arrow(img, (W / 2, 1040), (x, 1130), min((t - ts_ + 0.4) / 0.35, 1))
+            if t >= ts_: paste(img, MID[n], x, 1420, popk(t, ts_)); paste(img, SMALL[n], x, 1720)
     else:
-        grid(img, t); card(img, VOTE, t, 25.26, 935)
+        grid(img, t); card(img, VOTE, t, T_VOTE, 935)
         if t > DUR - 0.4: img *= max(0.0, (DUR - t) / 0.4)
     paste(img, LOGO_S, 130, 130)
     return img
@@ -130,8 +147,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
 WHITE = {"gucci", "mane,", "future,", "t.i.,", "young", "thug.", "d'atlanta", "d'atlanta.", "goat"}
 REDW = {"question", "goat", "commentaire"}
 for w in words:
-    if 9.5 <= w["s"] < 13.1: continue                                  # the names are already on screen
-    y = 1700
+    if 12.0 <= w["s"] < 18.0: continue                                 # the names are already on screen
+    y = 1850 if T_SANS <= w["s"] < T_VOTE else 1700
     lw = w["w"].lower()
     col = r"\c&H002A2AFF&\3c&H002A2AFF&" if lw in REDW else (r"\c&H00FFFFFF&\3c&H00FFFFFF&" if lw in WHITE else "")
     txt = w["w"].upper().strip(",.!…: ") or w["w"]
@@ -147,7 +164,7 @@ def trans(name):
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
 TR = {"burn": (trans("burn-transition-12.mp4"), 11 / 30), "red": (trans("red-flash-39.mp4"), 17 / 30),
       "bw": (trans("bw-flash-33.mp4"), 4 / 23.976), "light": (trans("light-flash-23.mp4"), 5 / 23.976)}
-TRANS = [(1.84, "red"), (9.82, "light"), (10.78, "bw"), (11.26, "light"), (11.90, "bw"), (13.10, "burn"), (25.26, "red")]
+TRANS = [(6.88, "red"), (12.50, "light"), (13.54, "bw"), (14.58, "light"), (15.54, "bw"), (16.66, "light"), (18.0, "burn"), (22.6, "red"), (28.86, "burn")]
 
 VIDEO_ONLY = f"{WORK}/video_only.mp4"
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -195,7 +212,7 @@ def load(p):
 S = lambda f: os.path.join(LIB, "sfx", f)
 hit = load(S("synth-hit.wav")); wh = [load(S(f"whoosh-{m}.mp3")) for m in (1, 2, 3, 4)]
 for m, (t0, _) in enumerate(TRANS): place(fx, wh[m % 4], t0 - 0.13, 0.2)
-for t0 in (0.1, 1.88, 6.44, 17.34, 25.26): place(fx, hit, t0, 0.45)
+for t0 in (0.1, 6.88, 9.44, 20.84, 22.68, 24.84, 27.48, 28.86): place(fx, hit, t0, 0.45)
 for t0 in NAME_T.values(): place(fx, load(S("camera-shutter-short.mp3")), t0, 0.4)
 voice = load(f"{WORK}/voix.mp3"); ref = np.sqrt(np.mean(voice ** 2))
 mix = np.zeros(L, np.float32); mix[:len(voice)] += voice
