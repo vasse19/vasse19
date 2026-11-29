@@ -1,9 +1,10 @@
 """« Himra : 60 000 places vendues au stade Ebimpé » Short (Kali style): his voice note (60 000 tickets sold for the 26 December
 concert at the Ebimpé stadium, only the pit left, a month to go, take your tickets, he will give some away on his TikTok),
 Himra's clips from the library (vertical videos pillarboxed in 16:9) and the Djorobité clip, the stadium photo (Xinhua mark
-blurred small, credited) with a counter to 60 000, 3D cards, word-by-word neon captions, his logo top left, library
+blurred small, credited) with a counter to 60 000, the two proofs he sent (Himra's story « On est à 60.000 tickets » and the
+« 60 000 tickets vendus » visual) as tilted 3D captures, 3D cards, word-by-word neon captions, his logo top left, library
 transitions, a synthesized trap beat underneath (no copyright). His voice kept as recorded (limiter only).
-usage: kali_himra_ebimpe_60k.py WORK OUT.mp4   (WORK: voix.mp3, w.json, stade.jpg, himra.jpg, djoro.mp4)"""
+usage: kali_himra_ebimpe_60k.py WORK OUT.mp4   (WORK: voix.mp3, w.json, stade.jpg, himra.jpg, djoro.mp4, visuel_60k.jpg, story_himra.jpg)"""
 import sys, os, json, subprocess, numpy as np, cv2
 from scipy.signal import butter, sosfilt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,9 +41,9 @@ def frames(path, t0, d, vf):
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
 SCENES = [  # (start, kind, source, src start, vf)
     (0.0, "vid", f"{EXT}/himra-zenith-live-16x9.mp4", 0.5, PILLAR), (3.60, "vid", f"{EXT}/himra-flammes-16x9.mp4", 1.0, PILLAR),
-    (6.86, "stade", "stade.jpg", 0, ""), (12.10, "vid", f"{EXT}/himra-zenith-live-16x9.mp4", 44.0, PILLAR),
+    (6.86, "proof", "visuel_60k.jpg", 0, ""), (9.42, "stade", "stade.jpg", 0, ""), (12.10, "vid", f"{EXT}/himra-zenith-live-16x9.mp4", 44.0, PILLAR),
     (17.70, "vid", f"{WORK}/djoro.mp4", 13.0, f"transpose=1,scale=-2:{H}:flags=lanczos,crop={W}:{H}"),
-    (22.38, "stade", "stade.jpg", 0, ""), (28.18, "pic", "himra.jpg", 0, ""), (35.74, "end", "stade.jpg", 0, "")]
+    (22.38, "stade", "stade.jpg", 0, ""), (24.54, "proof", "story_himra.jpg", 0, ""), (28.18, "pic", "himra.jpg", 0, ""), (35.74, "end", "stade.jpg", 0, "")]
 _c = {}
 def scene(t): i = max(j for j, s in enumerate(SCENES) if s[0] <= t); return i, t - SCENES[i][0]
 def load_img(name):
@@ -59,6 +60,15 @@ def footage(i, k):
         z = 1.0 + 0.04 * u + 0.04 * max(0, 1 - k / 0.15)
         return cv2.warpAffine(f, cv2.getRotationMatrix2D((W / 2, H * 0.45), 0, z), (W, H), borderMode=cv2.BORDER_REFLECT)
     im = _c[i]
+    if kind == "proof":                                                # capture tilted in 3D over its own blurred copy
+        b = cv2.resize(cv2.GaussianBlur(cv2.resize(im, (40, int(40 * im.shape[0] / im.shape[1]))), (0, 0), 3), (W, int(W * im.shape[0] / im.shape[1])))
+        y0 = max((b.shape[0] - H) // 2, 0); img = cv2.resize(b, (W, H)) * 0.35 if b.shape[0] < H else b[y0:y0 + H] * 0.35
+        hh = 1120; s = hh / im.shape[0]; f = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); h, w = f.shape[:2]
+        rgba = glow_rgba(np.dstack([f[..., ::-1], np.ones((h, w), np.float32)]), (255, 255, 255), 14, 0.6)
+        e = 1 - (1 - min(k / 0.5, 1)) ** 3; tl = (1 - e) * 0.25 + 0.03; hh2, ww2 = rgba.shape[:2]
+        src = np.float32([[0, 0], [ww2, 0], [ww2, hh2], [0, hh2]]); dy = tl * hh2 * 0.5
+        rgba = cv2.warpPerspective(rgba, cv2.getPerspectiveTransform(src, np.float32([[0, dy], [ww2, 0], [ww2, hh2], [0, hh2 - dy]])), (ww2, hh2))
+        paste(img, rgba, W / 2, 1180, (0.85 + 0.15 * e) * (1 + 0.04 * u), min(k / 0.1, 1)); return img
     if kind == "pic":                                                  # portrait photo: fill, slow push-in
         s = max(W / im.shape[1], H / im.shape[0]) * (1.0 + 0.06 * u); f = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC)
         x0 = (f.shape[1] - W) // 2; y0 = int((f.shape[0] - H) * 0.3); return f[y0:y0 + H, x0:x0 + W].copy()
@@ -79,6 +89,7 @@ PLACES = block("PRENEZ", "VOS PLACES", 1000, 520)
 GIFT = block("JE VOUS OFFRE", "DES PLACES", 1000, 520)
 END = block("RDV LE 26 DÉC.", "À EBIMPÉ", 1000, 520)
 CREDIT, _ = neon("Photo : Xinhua", 38, WHT)
+CRED_V, _ = neon("Visuel : @mby_225", 38, WHT); CRED_S, _ = neon("Story Instagram : Himra", 38, WHT)
 LOGO_S = rgba_file(os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png"), 200)
 def counter(img, t, t0, t1, y):
     p = min(max((t - t0) / (t1 - t0), 0), 1); p = 1 - (1 - p) ** 3; n = int(round(60000 * p))
@@ -89,18 +100,21 @@ def draw(t):
     if i == 0: stack(img, t, [(0.08, "YESSIR !", YEL)], 170, 420, 0)
     elif i == 1: card(img, NEWS, t, 4.72, 420)
     elif i == 2:
-        stack(img, t, [(6.86, "HIMRA A VENDU", WHT)], 100, 330, 0)
-        if t >= 7.10: counter(img, t, 7.10, 8.40, 540)
-        stack(img, t, [(8.14, "PLACES", WHT), (9.58, "LE 26 DÉCEMBRE", YEL), (10.62, "AU STADE EBIMPÉ", ORANGE)], 85, 1380, 100)
-        paste(img, CREDIT, W / 2, 1865)
-    elif i == 3: stack(img, t, [(13.46, "IL NE RESTE", WHT), (14.02, "QUE LA FOSSE", RED), (16.02, "UN TRUC DE OUF", YEL)], 120, 330, 150)
-    elif i == 4: stack(img, t, [(18.90, "C'EST BIENTÔT", WHT), (20.50, "DANS UN MOIS", YEL)], 130, 330, 160)
-    elif i == 5:
-        stack(img, t, [(22.86, "LE FAMEUX", WHT), (23.18, "STADE EBIMPÉ", ORANGE)], 115, 330, 145)
-        card(img, PLACES, t, 26.62, 1000); paste(img, CREDIT, W / 2, 1865)
+        stack(img, t, [(6.86, "HIMRA A VENDU", WHT)], 100, 300, 0)
+        if t >= 7.10: counter(img, t, 7.10, 8.40, 480)
+        paste(img, CRED_V, W / 2, 1880)
+    elif i == 3:
+        stack(img, t, [(9.42, "LE 26 DÉCEMBRE", YEL), (10.62, "AU STADE EBIMPÉ", ORANGE)], 95, 1380, 115); paste(img, CREDIT, W / 2, 1865)
+    elif i == 4: stack(img, t, [(13.46, "IL NE RESTE", WHT), (14.02, "QUE LA FOSSE", RED), (16.02, "UN TRUC DE OUF", YEL)], 120, 330, 150)
+    elif i == 5: stack(img, t, [(18.90, "C'EST BIENTÔT", WHT), (20.50, "DANS UN MOIS", YEL)], 130, 330, 160)
     elif i == 6:
-        card(img, GIFT, t, 30.74, 420); stack(img, t, [(33.58, "SUR MON TIKTOK", YEL)], 110, 1330, 0)
+        stack(img, t, [(22.86, "LE FAMEUX", WHT), (23.18, "STADE EBIMPÉ", ORANGE)], 115, 330, 145); paste(img, CREDIT, W / 2, 1865)
     elif i == 7:
+        stack(img, t, [(24.54, "HIMRA L'A CONFIRMÉ", YEL)], 95, 330, 0) if t < 26.62 else card(img, PLACES, t, 26.62, 380)
+        paste(img, CRED_S, W / 2, 1880)
+    elif i == 8:
+        card(img, GIFT, t, 30.74, 420); stack(img, t, [(33.58, "SUR MON TIKTOK", YEL)], 110, 1330, 0)
+    elif i == 9:
         card(img, END, t, 35.74, 900)
         if t > DUR - 0.4: img *= max(0.0, (DUR - t) / 0.4)
     paste(img, LOGO_S, 130, 130)
@@ -123,7 +137,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
 WHITE = {"himra", "big vass", "ebimpé.", "tiktok", "stade"}
 REDW = {"60 000", "fosse", "ouf,", "ouf.", "décembre", "places,", "places.", "offrirai"}
 for w in words:
-    y = 1790 if SCENES[scene(w['s'])[0]][1] in ('stade', 'end') else 1700
+    y = {'stade': 1790, 'end': 1790, 'proof': 1810}.get(SCENES[scene(w['s'])[0]][1], 1700)
     lw = w["w"].lower()
     col = r"\c&H002A2AFF&\3c&H002A2AFF&" if lw in REDW else (r"\c&H00FFFFFF&\3c&H00FFFFFF&" if lw in WHITE else "")
     txt = w["w"].upper().strip(",.…: ") or w["w"]
@@ -139,7 +153,7 @@ def trans(name):
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
 TR = {"burn": (trans("burn-transition-12.mp4"), 11 / 30), "red": (trans("red-flash-39.mp4"), 17 / 30),
       "bw": (trans("bw-flash-33.mp4"), 4 / 23.976), "light": (trans("light-flash-23.mp4"), 5 / 23.976)}
-TRANS = [(3.60, "light"), (6.86, "burn"), (12.10, "red"), (17.70, "bw"), (22.38, "light"), (28.18, "red"), (35.74, "burn")]
+TRANS = [(3.60, "light"), (6.86, "burn"), (9.42, "light"), (12.10, "red"), (17.70, "bw"), (22.38, "light"), (24.54, "bw"), (28.18, "red"), (35.74, "burn")]
 
 VIDEO_ONLY = f"{WORK}/video_only.mp4"
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -187,7 +201,7 @@ hit = load(S("synth-hit.wav")); wh = [load(S(f"whoosh-{m}.mp3")) for m in (1, 2,
 for m, (t0, _) in enumerate(TRANS): place(fx, wh[m % 4], t0 - 0.13, 0.2)
 for t0 in (0.08, 4.72, 14.02, 26.62, 30.74, 35.74): place(fx, hit, t0, 0.45)
 mc = load(S("money-counter.mp3"), 0.6, 1.3); mc[-int(0.1 * SR):] *= np.linspace(1, 0, int(0.1 * SR)); place(fx, mc, 7.10, 0.45)
-place(fx, load(S("cash-ding.mp3")), 8.35, 0.45)
+place(fx, load(S("cash-ding.mp3")), 8.35, 0.45); [place(fx, load(S("camera-shutter-short.mp3")), t0, 0.45) for t0 in (6.86, 24.54)]
 voice = load(f"{WORK}/voix.mp3"); ref = np.sqrt(np.mean(voice ** 2))
 mix = np.zeros(L, np.float32); mix[:len(voice)] += voice
 mix += bed * (ref * 0.33 / (np.sqrt(np.mean(bed[:len(voice)] ** 2)) + 1e-9)) + fx
