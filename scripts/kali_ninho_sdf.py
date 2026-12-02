@@ -1,5 +1,5 @@
 """« Ninho : 4 Stades de France » Short (Kali style): his voice note (with his « Yessir ») announcing Ninho's four Stade de France
-dates (20-23 avril 2028), equalling Coldplay's record, ticketing (prévente jeudi 3 décembre 10 h, vente générale vendredi
+dates (20-23 avril 2028), ticketing (prévente jeudi 3 décembre 10 h, vente générale vendredi
 4 décembre 14 h), over the official teaser (16:9 fill-cropped) with the teaser's « mets-moi 4 Stades de France » line inserted
 with its own sound, the official poster as a tilted 3D proof, 3D cards, a 1 → 4 counter, blanks cut, word-by-word neon captions,
 his logo top left, library transitions, no added music (the teaser's own sound only under the insert). Voice as recorded.
@@ -16,7 +16,7 @@ def dur(p): return float(subprocess.check_output(["ffprobe", "-v", "error", "-sh
 VOICE = dur(f"{WORK}/voix.mp3")
 INS = (23.60, 25.65)                                   # teaser: « … et mets-moi 4 Stades de France, s'il te plaît »
 CUT_AT = 6.70                                          # inserted after « Ninho va encore marquer l'histoire »
-GAPS = [(22.98, 23.55), (24.25, 24.80), (26.04, 26.35)]  # blanks between his « waouh », cut
+GAPS = [(15.25, 21.55), (22.98, 23.55), (24.25, 24.80), (26.04, 26.35)]  # the Coldplay passage (removed at his request), then blanks between his « waouh »
 def vcut(t): return t - sum(min(max(t - a, 0), b - a) for a, b in GAPS)
 INS_D = INS[1] - INS[0]
 def to(t):                                             # voice time -> output time
@@ -26,7 +26,7 @@ DUR = to(VOICE) + 0.4; N = int(DUR * FPS)
 BLUE = (120, 190, 255)
 
 # ---------- captions ----------
-REN = [(0.00, "Yessir,"), (1.84, "Big Vass"), (4.56, "Ninho"), (8.30, "4"), (15.06, "ouf."), (18.34, "Coldplay,"), (19.62, "artiste"),
+REN = [(0.00, "Yessir,"), (1.84, "Big Vass"), (4.56, "Ninho"), (8.30, "4"), (15.06, "ouf."),
        (24.54, "4"), (25.66, "France !"), (31.44, "10h"), (35.20, "4"), (36.08, "14h."), (37.82, "Big Vass"), (39.10, "peace !")]
 RM = [2.00, 27.10, 36.40, 37.98]
 words = []
@@ -52,7 +52,7 @@ def frames(t0, d, cx=0.5):
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
 SCENES = [  # (output start, kind, teaser start, crop centre)
     (0.0, "vid", 0.0, 0.5), (to(2.80), "vid", 5.0, 0.5), (O_INS, "vid", INS[0], 0.62), (to(7.10), "vid", 33.0, 0.5),
-    (to(12.94), "vid", 3.2, 0.5), (to(15.30), "rec", 18.0, 0.62), (to(21.58), "vid", 6.0, 0.5), (to(26.30), "poster", None, 0),
+    (to(12.94), "vid", 3.2, 0.5), (to(21.58), "vid", 6.0, 0.5), (to(26.30), "poster", None, 0),
     (to(36.70), "endposter", None, 0)]
 _c = {}
 def scene(t): i = max(j for j, s in enumerate(SCENES) if s[0] <= t); return i, t - SCENES[i][0]
@@ -102,18 +102,15 @@ def draw(t):
         if t >= to(12.22): im, _ = neon("2028", 150, GOLD); paste(img, im, W / 2, 1560, popk(t, to(12.22)))
     elif i == 4: stack(img, t, [(to(14.74), "UN TRUC DE OUF", YEL)], 150, 420, 0)
     elif i == 5:
-        stack(img, t, [(to(17.38), "ÉGALER LE RECORD DE", WHT), (to(18.34), "COLDPLAY", BLUE), (to(18.34) + 0.4, "4 STADES DE FRANCE EN 2022", WHT)], 95, 360, 125)
-        if t >= to(20.22): im, _ = neon("NINHO PEUT LE FAIRE", 110, GOLD); paste(img, im, W / 2, 1150, popk(t, to(20.22)))
-    elif i == 6:
         for tt in (22.78, 23.66):
             if t >= to(tt): im, _ = neon("WAOUH", 200, YEL); paste(img, im, W / 2, 500 if tt < 23 else 760, popk(t, to(tt)))
         for n in range(4):                                           # 1 -> 4 counter
             if t >= to(24.54) + n * 0.18:
                 im, _ = neon(str(n + 1), 260, GOLD if n == 3 else WHT); paste(img, im, W / 2, 1180, popk(t, to(24.54) + n * 0.18), 1.0 if n == 3 or t < to(24.54) + (n + 1) * 0.18 else 0.0)
-    elif i == 7:
+    elif i == 6:
         if t >= to(29.92): card(img, PRE, t, to(29.92), 1420)
         if t >= to(33.28): card(img, GEN, t, to(33.28), 1420)
-    elif i == 8:
+    elif i == 7:
         card(img, END, t, to(37.10), 1350)
         if t > DUR - 0.4: img *= max(0.0, (DUR - t) / 0.4)
     paste(img, LOGO_S, 130, 130)
@@ -133,11 +130,11 @@ Style: W,Anton,130,&H0000E5FF,&H0000E5FF,&H00000000,&H99000000,0,0,0,0,100,100,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"""]
-WHITE = {"ninho", "stades", "france", "france,", "france !", "coldplay,", "big vass", "4"}
+WHITE = {"ninho", "stades", "france", "france,", "france !", "big vass", "4"}
 REDW = {"l'histoire.", "2028", "ouf.", "record", "exploit", "pré-ventes", "générale"}
 for w in words:
     i, _ = scene(w["s"])
-    y = 1820 if i in (3, 7) else 1720
+    y = 1820 if i in (3, 6) else 1720
     lw = w["w"].lower()
     col = r"\c&H002A2AFF&\3c&H002A2AFF&" if lw in REDW else (r"\c&H00FFFFFF&\3c&H00FFFFFF&" if lw in WHITE else "")
     txt = w["w"].upper().strip(",.…: ") or w["w"]
@@ -190,7 +187,7 @@ ins = load(f"{WORK}/v1.mp4", INS[0], INS_D); place(fade(ins * ref / (np.sqrt(np.
 S = lambda f: os.path.join(LIB, "sfx", f)
 hit = load(S("synth-hit.wav")); wh = [load(S(f"whoosh-{m}.mp3")) for m in (1, 2, 3, 4)]
 for m, (t0, _) in enumerate(TRANS): place(wh[m % 4], t0 - 0.13, 0.2)
-for t0 in (to(3.44), to(8.30), to(18.34), to(22.78), to(23.66), to(29.92), to(33.28), to(37.10)): place(hit, t0, 0.45)
+for t0 in (to(3.44), to(8.30), to(22.78), to(23.66), to(29.92), to(33.28), to(37.10)): place(hit, t0, 0.45)
 for n in range(4): place(load(S("synth-click.wav")), to(24.54) + n * 0.18, 0.6)
 place(load(S("camera-shutter-short.mp3")), to(26.30), 0.45)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-filter_complex",
