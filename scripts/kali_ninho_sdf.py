@@ -15,7 +15,7 @@ REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 def dur(p): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]))
 VOICE = dur(f"{WORK}/voix.mp3")
 INS = (23.60, 25.65)                                   # teaser: « … et mets-moi 4 Stades de France, s'il te plaît »
-CUT_AT = 6.70                                          # inserted after « Ninho va encore marquer l'histoire »
+CUT_AT = 7.12                                          # inserted after « Ninho va encore marquer l'histoire » (the word ends ~7.05 s)
 GAPS = [(15.25, 21.55), (22.98, 23.55), (24.25, 24.80), (26.04, 26.35)]  # the Coldplay passage (removed at his request), then blanks between his « waouh »
 def vcut(t): return t - sum(min(max(t - a, 0), b - a) for a, b in GAPS)
 INS_D = INS[1] - INS[0]
@@ -51,7 +51,7 @@ def frames(t0, d, cx=0.5):
                           "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
 SCENES = [  # (output start, kind, teaser start, crop centre)
-    (0.0, "vid", 0.0, 0.5), (to(2.80), "vid", 5.0, 0.5), (O_INS, "vid", INS[0], 0.62), (to(7.10), "vid", 33.0, 0.5),
+    (0.0, "vid", 0.0, 0.5), (to(2.80), "vid", 5.0, 0.5), (O_INS, "vid", INS[0], 0.62), (to(7.12), "vid", 33.0, 0.5),
     (to(12.94), "vid", 3.2, 0.5), (to(21.58), "vid", 6.0, 0.5), (to(26.30), "poster", None, 0),
     (to(36.70), "endposter", None, 0)]
 _c = {}
