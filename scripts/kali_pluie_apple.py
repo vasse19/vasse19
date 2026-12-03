@@ -4,7 +4,7 @@ behind it Judson Mancebo (composer, pianist, psychologist); used to meditate and
 Apple Music's stricter rules; the 7 h × 1 min = 420 plays a night calculation. Stormy background (the cover blurred), rain
 falling over everything and lightning flashes on the strong words, the cover and his photo as tilted 3D cards, 3D cards,
 an animated calculation, a blank cut, word-by-word neon captions, his logo top left. Voice as recorded (limiter only).
-usage: kali_pluie_apple.py WORK OUT.mp4   (WORK: voix.mp3, w.json, cover.png, judson.webp)"""
+usage: kali_pluie_apple.py WORK OUT.mp4   (WORK: voix.mp3, w.json, cover.png, judson.webp, img_fb.jpg)"""
 import sys, os, json, subprocess, numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -66,6 +66,8 @@ def tilted(im, k, sw=0.0):
     src = np.float32([[0, 0], [w, 0], [w, h], [0, h]]); dy = tl * h
     return cv2.warpPerspective(im, cv2.getPerspectiveTransform(src, np.float32([[0, dy], [w, -dy * 0.25], [w, h + dy * 0.25], [0, h - dy]])), (w, h)), e
 COVER = photo_card(COV, 620, 620, BLUE)
+FBI = np.asarray(Image.open(f"{WORK}/img_fb.jpg").convert("RGB"))[..., ::-1].astype(np.float32) / 255
+FB = photo_card(FBI, 560, int(560 * FBI.shape[0] / FBI.shape[1]), (60, 140, 255))   # the label's Facebook page, as a proof
 JUD = photo_card(np.asarray(Image.open(f"{WORK}/judson.webp").convert("RGB"))[..., ::-1].astype(np.float32) / 255, 640, 520, GOLD)
 WHERE = block("MAIS D'OÙ", "VIENT-IL ?", 1000, 520)
 RELAX = block("MUSIQUE DE", "RELAXATION", 1000, 520)
@@ -81,7 +83,11 @@ def draw(t):
         stack(img, t, [(to(2.72), "CÔTE D'IVOIRE", (255, 140, 30)), (to(4.72), "CONGO", GRN)], 110, 1340, 140)
     elif t < to(6.74): card(img, WHERE, t, to(5.28), 900)
     elif t < to(12.70):
-        stack(img, t, [(to(7.06), "PUBLIÉ PAR", WHT), (to(7.94), "TRAXLAB", BLUE), (to(9.02), "UN STUDIO DU LABEL", WHT), (to(10.46), "INTEGRAL MUSIC GROUP", YEL)], 95, 560, 150)
+        if t < to(8.70): stack(img, t, [(to(7.06), "PUBLIÉ PAR", WHT), (to(7.94), "TRAXLAB", BLUE)], 120, 760, 170)
+        else:
+            stack(img, t, [(to(9.02), "UN STUDIO DU LABEL", WHT)], 85, 330, 0)
+            k = t - to(8.70); im, e = tilted(FB, k, 0.5); paste(img, im, W / 2, 950, (0.75 + 0.25 * e) * popk(t, to(8.70)), min(k / 0.1, 1))
+            if t >= to(10.46): nm, _ = neon("INTEGRAL MUSIC GROUP", 85, YEL); paste(img, nm, W / 2, 1600, popk(t, to(10.46)))
     elif t < to(18.94):
         stack(img, t, [(to(12.70), "BRÉSILIEN", GRN)], 110, 330, 0)
         k = t - to(13.98)
@@ -175,7 +181,7 @@ S = lambda f: os.path.join(LIB, "sfx", f)
 hit = load(S("synth-hit.wav"))
 for t0 in (to(5.28), to(13.98), to(38.88), to(51.48)): place(hit, t0, 0.4)
 mc = load(S("money-counter.mp3"))[int(0.6 * SR):int(1.6 * SR)]; place(mc, to(49.30), 0.35); place(load(S("cash-ding.mp3")), to(50.30), 0.4)
-place(load(S("camera-shutter-short.mp3")), to(13.98), 0.4)
+place(load(S("camera-shutter-short.mp3")), to(13.98), 0.4); place(load(S("camera-shutter-short.mp3")), to(8.70), 0.4)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-filter_complex",
     "[1:a]alimiter=limit=0.89:level=false,aformat=sample_fmts=s16:channel_layouts=stereo[a]", "-map", "0:v", "-map", "[a]",
     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-cutoff", "18000", "-ar", "48000", "-movflags", "+faststart", "-shortest", OUT],
