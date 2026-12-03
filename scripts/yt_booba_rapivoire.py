@@ -64,7 +64,8 @@ def R0(t):
         acc += b - a
     return acc
 CLIPS = os.path.join(REPO, "assets/extraits/musique")
-INS = [(420.30, 27.9, "booba-cko-didib-himra-9x16.mp4", 14.9),          # Booba's version, CKO
+INS = [(160.10, 33.3, "didib-nci-show-buzz-signature-92i.mp4", 4.9),  # Didi B raconte sa signature (NCI, Show Buzz)
+       (420.30, 27.9, "booba-cko-didib-himra-9x16.mp4", 14.9),          # Booba's version, CKO
        (500.85, 15.6, "booba-cko-didib-himra-9x16.mp4", 76.2),          # « ça m'amuse de le voir être taquiné »
        (549.05, 26.0, "himra-cko-la-fouine-reaction-9x16.mp4", 3.9),    # Himra: « j'étais… La Fouine » (CKO band only)
        (681.90, 13.8, "himra-face-au-sal-booba-tes-fort.mp4", 0.0),     # Himra, Face au Sal
@@ -72,6 +73,8 @@ INS = [(420.30, 27.9, "booba-cko-didib-himra-9x16.mp4", 14.9),          # Booba'
        (732.35, 31.6, "duc-de-babi-booba-himra-9x16.mp4", 38.3)]        # Le Duc de Babi
 VERT = lambda w, h: w / h
 INS_LOOK = {  # background, label, credit, quotes (clip seconds, « | » = line break), crop, aspect
+    160.10: ("banner.jpg", "DIDI B RACONTE SA SIGNATURE", "SOURCE : NCI · SHOW BUZZ",
+             [(3.9, 12.0, "« LA VIEILLE MÈRE|JULIETTE FIEVET M'APPELLE »"), (12.0, 33.3, "LE LABEL DE BOOBA|VEUT LE SIGNER")], None, 858 / 480),
     420.30: ("duo.jpg", "BOOBA SUR DIDI B", "SOURCE : CKO (VIA TIKTOK)",
              [(0.5, 6.6, "« UN EGO|C'EST DU JAMAIS VU »"), (6.6, 15.5, "« IL ÉCOUTE RIEN »|« IL FAIT TOUT L'INVERSE »"),
               (15.5, 24.6, "« IL COLLABORE|AVEC DES DADJU »"), (24.6, 27.9, "« LE FRÈRE DE L'AUTRE|QUI INSULTE MES ENFANTS »")], None, VERT(480, 854)),
@@ -346,7 +349,7 @@ SCENES = [
     (123.0, 137.6, "paper_blue", [X(123.2, "2021", 960, 140, 110, YEL), X(124.8, "BOOBA × UNIVERSAL MUSIC AFRICA", 960, 280, 56, WHT),
         X(128.2, "92i AFRICA", 960, 450, 150, GOLD), X(131.6, "SIGNER · DÉVELOPPER", 960, 620, 62, WHT, "box"),
         X(135.9, "LE SIÈGE : PAS À PARIS…", 960, 780, 56, WHT), X(136.9, "À ABIDJAN", 960, 900, 90, YEL)]),
-    (137.6, 151.3, "banner.jpg", [C("banner.jpg", CL, 540, 520, 146.4), X(138.4, "DEUX ARTISTES OUVRENT LE BAL", CR, 200, 48, WHT),
+    (137.6, 151.3, "banner.jpg", [C("didi-b.jpg", CL, 540, 520, 146.4), X(138.4, "DEUX ARTISTES OUVRENT LE BAL", CR, 200, 48, WHT),
         X(140.5, "UN JEUNE RAPPEUR SÉNÉGALAIS", CR, 330, 48, WHT, "box"), X(146.4, "DIDI B", CR, 490, 130, YEL),
         X(148.2, "EX-KIFF NO BEAT", CR, 650, 60, WHT, "box"), X(149.6, "LE PLUS GRAND GROUPE IVOIRIEN", CR, 780, 46, GOLD)]),
     (151.3, 169.5, "grid", [V("didib-stade-fhb-concert-16x9.mp4", None, CL, 540, 760, ss=20.0, gain=0.05),
