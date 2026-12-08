@@ -1,5 +1,6 @@
 """Vertical TikTok version of a 16:9 scene with French subtitles: the scene as a band in the middle over a blurred,
-darkened copy of itself, his logo top left, one subtitle colour per speaker (A white, B yellow) under the band,
+darkened copy of itself, his logo straddling the band's top-left corner and the subtitles overlapping its bottom edge (so
+neither can be cropped off without cutting into the video), one subtitle colour per speaker (A white, B yellow),
 original sound as is (safety limiter only), optional small blur over a channel logo.
 usage: tiktok_sous_titres.py VIDEO CUES.txt OUT.mp4 [x:y:w:h of the logo to blur, in source pixels]
 CUES.txt: one cue per line, « start|end|A or B|text »"""
@@ -9,7 +10,11 @@ VIDEO, CUES, OUT = sys.argv[1:4]
 LOGO_BOX = sys.argv[4] if len(sys.argv) > 4 else None
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LOGO = os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png")
-W, H, BAND_Y = 1080, 1920, 600                      # band 1080x608 starts at y 600, subtitles under it
+W, H, BAND_Y = 1080, 1920, 600                      # the band starts at y 600
+vw, vh = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                                           "-of", "csv=p=0", VIDEO]).decode().split(",")[:2])
+BAND_H = int(round(W * vh / vw / 2)) * 2
+SUB_Y = BAND_Y + BAND_H - 55                         # first subtitle line overlaps the bottom of the video
 
 def ts(t): return f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
 ass = [f"""[Script Info]
@@ -29,7 +34,7 @@ for line in open(CUES, encoding="utf-8"):
     if not line.strip() or line.startswith("#"): continue
     s, e, who, txt = line.rstrip("\n").split("|", 3)
     pop = r"{\fad(60,60)\fscx90\fscy90\t(0,100,\fscx100\fscy100)}"
-    ass.append(f"Dialogue: 0,{ts(float(s))},{ts(float(e))},{who},,0,0,{BAND_Y + 608 + 70},,{pop}{txt}")
+    ass.append(f"Dialogue: 0,{ts(float(s))},{ts(float(e))},{who},,0,0,{SUB_Y},,{pop}{txt}")
 SUBS = os.path.splitext(OUT)[0] + ".ass"
 open(SUBS, "w", encoding="utf-8").write("\n".join(ass) + "\n")
 
@@ -38,7 +43,7 @@ fc = (f"{src}split[a][b];"
       f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:3,eq=brightness=-0.18:saturation=0.8[bg];"
       f"[b]scale={W}:-2:flags=lanczos,unsharp=5:5:0.6[fg];"
       f"[bg][fg]overlay=0:{BAND_Y}[v1];"
-      f"[1:v]scale=190:-1[lg];[v1][lg]overlay=30:30,"
+      f"[1:v]scale=190:-1[lg];[v1][lg]overlay=24:{BAND_Y}-overlay_h/2,"         # logo half on the video, half above it
       f"ass={SUBS}:fontsdir={os.path.expanduser('~/.fonts')},format=yuv420p[v]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO, "-i", LOGO, "-filter_complex", fc,
                 "-map", "[v]", "-map", "0:a", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
