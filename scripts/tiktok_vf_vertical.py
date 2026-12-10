@@ -2,7 +2,7 @@
 (upscaled to 1080x1920), the English caption band is blurred out and the French subtitles are written in its place, his logo
 top left (as on his Shorts), original sound (safety limiter only, optional gain).
 usage: tiktok_vf_vertical.py VIDEO CUES.txt OUT.mp4 MASK [GAIN_DB]
-MASK: x:y:w:h of the English caption band in source pixels.
+MASK: x:y:w:h of the English caption band in source pixels, or « none » (no captions to hide: French ones in the lower third).
 CUES.txt: one cue per line, « start|end|A, B or C|text » — A white, B yellow, C light blue (same colours as the source captions)."""
 import sys, os, subprocess
 
@@ -13,8 +13,10 @@ LOGO = os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png")
 W, H = 1080, 1920
 vw, vh = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                                            "-of", "csv=p=0", VIDEO]).decode().split(",")[:2])
-mx, my, mw, mh = map(int, MASK.split(":"))
-k = W / vw; cy = int((my + mh / 2) * k)               # French subtitles centred on the old English line
+k = W / vw
+if MASK != "none":
+    mx, my, mw, mh = map(int, MASK.split(":")); cy = int((my + mh / 2) * k)   # French subtitles centred on the old English line
+else: cy = int(H * 0.80)
 
 def ts(t): return f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
 ass = [f"""[Script Info]
@@ -40,9 +42,9 @@ SUBS = os.path.splitext(OUT)[0] + ".ass"
 open(SUBS, "w", encoding="utf-8").write("\n".join(ass) + "\n")
 
 F = 18                                                # feathered edges so the blurred band does not read as a box
-fc = (f"[0:v]split[a][b];[b]crop={mw + 2 * F}:{mh + 2 * F}:{mx - F}:{my - F},boxblur=16:4,eq=brightness=-0.10,format=rgba,"
+fc = ((f"[0:v]split[a][b];[b]crop={mw + 2 * F}:{mh + 2 * F}:{mx - F}:{my - F},boxblur=16:4,eq=brightness=-0.10,format=rgba,"
       f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*clip(min(min(X,W-1-X),min(Y,H-1-Y))/{F},0,1)'[m];"
-      f"[a][m]overlay={mx - F}:{my - F},"
+      f"[a][m]overlay={mx - F}:{my - F},") if MASK != "none" else "[0:v]") + (
       f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.5[v1];"
       f"[1:v]scale=250:-1[lg];[v1][lg]overlay=26:30,"
       f"ass={SUBS}:fontsdir={os.path.expanduser('~/.fonts')},format=yuv420p[v]")
