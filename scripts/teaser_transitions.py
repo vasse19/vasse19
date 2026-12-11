@@ -1,6 +1,6 @@
 """Vertical teaser made only of shots and transitions (no voice, no text, no logo): 16:9 camcorder rushes (interlaced
 1080i50, deinterlaced) cropped to 9:16 around the subject, each shot cut on the beat with a small zoom-in, his library
-transitions over every cut, a calm synthesized lo-fi beat (no copyright) with whooshes, fade out on the last shot.
+transitions over every cut, a calm synthesized lo-fi beat (no copyright), no whoosh on the transitions, fade out on the last shot.
 Photos (.jpg in RUSHES_DIR) are shots too: a pan across them. Output at 25 fps like the deinterlaced rushes, so no frame is
 duplicated (no stutter); rushes are seeked after decoding (input seeking on these .MTS files repeats
 the first frame for about a second, which read as a freeze at the start of each shot), and every shot starts early enough in its rush never to run out of frames (no freeze).
@@ -93,8 +93,7 @@ for b in range(nbar):
 place(keys([nt(m) for m in CHORDS[0]], 3.0), nbar * BAR, 1.0)        # last chord rings out
 mix += (rng.standard_normal(L).astype(np.float32) * 0.004)            # light vinyl hiss
 def load(p): return np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32)
-wh = [load(os.path.join(LIB, "sfx", f"whoosh-{m}.mp3")) for m in (1, 2, 3, 4)]
-for c in range(1, N_SHOT): place(wh[c % 4], c * SEG - 0.25, 0.18)
+# no sound on the transitions (asked for the club de lecture teaser): only the beat
 mix *= 0.25 / (np.sqrt(np.mean(mix ** 2)) + 1e-9)                # about -14 LUFS after the limiter
 fo = int(1.5 * SR); mix[-fo:] *= np.linspace(1, 0, fo)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}.v.mp4", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-filter_complex",
