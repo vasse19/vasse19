@@ -2,7 +2,8 @@
 1080i50, deinterlaced) cropped to 9:16 around the subject, each shot cut on the beat with a small zoom-in, his library
 transitions over every cut, a calm synthesized lo-fi beat (no copyright) with whooshes, fade out on the last shot.
 Photos (.jpg in RUSHES_DIR) are shots too: a pan across them. Output at 25 fps like the deinterlaced rushes, so no frame is
-duplicated (no stutter), and every shot starts early enough in its rush never to run out of frames (no freeze).
+duplicated (no stutter); rushes are seeked after decoding (input seeking on these .MTS files repeats
+the first frame for about a second, which read as a freeze at the start of each shot), and every shot starts early enough in its rush never to run out of frames (no freeze).
 usage: teaser_transitions.py RUSHES_DIR OUT.mp4"""
 import sys, os, subprocess, numpy as np, cv2
 
@@ -29,7 +30,7 @@ def photo_frames(name, c0, c1, z0, z1, d):
 
 def shot_frames(name, t0, cx, d):
     cw = int(1080 * 9 / 16) // 2 * 2; x = int(min(max(cx * 1920 - cw / 2, 0), 1920 - cw))
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t0), "-t", str(d + 0.1), "-i", f"{RUSH}/{name}.MTS", "-an", "-sn", "-vf",
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{RUSH}/{name}.MTS", "-ss", str(t0), "-t", str(d + 0.1), "-an", "-sn", "-vf",
                           f"yadif=0,crop={cw}:1080:{x}:0,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6,"
                           "eq=contrast=1.07:saturation=1.12:gamma=1.03,colorbalance=rs=0.03:bs=-0.03",
                           "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
