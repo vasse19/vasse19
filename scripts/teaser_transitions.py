@@ -1,23 +1,36 @@
 """Vertical teaser made only of shots and transitions (no voice, no text, no logo): 16:9 camcorder rushes (interlaced
 1080i50, deinterlaced) cropped to 9:16 around the subject, each shot cut on the beat with a small zoom-in, his library
 transitions over every cut, a calm synthesized lo-fi beat (no copyright) with whooshes, fade out on the last shot.
+Photos (.jpg in RUSHES_DIR) are shots too: a pan across them. Output at 25 fps like the deinterlaced rushes, so no frame is
+duplicated (no stutter), and every shot starts early enough in its rush never to run out of frames (no freeze).
 usage: teaser_transitions.py RUSHES_DIR OUT.mp4"""
 import sys, os, subprocess, numpy as np, cv2
 
 RUSH, OUT = sys.argv[1:3]
 LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
-W, H, FPS = 1080, 1920, 30
+W, H, FPS = 1080, 1920, 25
 BPM = 100; BEAT = 60 / BPM; SEG = 4 * BEAT          # one shot = 4 beats (2.4 s)
-# (rush, start s, centre of the 9:16 crop as a fraction of the 16:9 width)
-SHOTS = [("00747", 0.2, 0.42), ("00740", 9.5, 0.52), ("00741", 2.0, 0.46), ("00743", 1.0, 0.50), ("00742", 4.0, 0.44),
-         ("00745", 3.0, 0.62), ("00744", 0.2, 0.55), ("00740", 11.0, 0.52), ("00746", 2.0, 0.45), ("00748", 1.0, 0.50),
-         ("00747", 1.2, 0.45)]
-N_SHOT = len(SHOTS); DUR = N_SHOT * SEG + 1.2; N = int(DUR * FPS)
+# video: (rush, start s, centre of the 9:16 crop as a fraction of the 16:9 width)
+# photo: (file.jpg, crop centre at the start, crop centre at the end, zoom at the start, zoom at the end)
+SHOTS = [("00747", 0.2, 0.42), ("00740", 9.5, 0.52), ("00741", 2.0, 0.46), ("00743", 1.0, 0.50), ("makan.jpg", 0.53, 0.53, 1.0, 1.12),
+         ("00742", 4.0, 0.44), ("00745", 3.0, 0.62), ("livres.jpg", 0.36, 0.62, 1.0, 1.0), ("00744", 0.2, 0.55),
+         ("00740", 11.0, 0.52), ("00746", 2.0, 0.45), ("00748", 1.0, 0.50), ("groupe.jpg", 0.18, 0.82, 1.0, 1.0)]
+LAST = 1.2                                               # the last shot lasts SEG + LAST and fades out
+N_SHOT = len(SHOTS); DUR = N_SHOT * SEG + LAST; N = int(DUR * FPS)
+
+def photo_frames(name, c0, c1, z0, z1, d):
+    im = cv2.imread(f"{RUSH}/{name}"); h, w = im.shape[:2]; im = cv2.resize(im, (int(w * H / h), H), interpolation=cv2.INTER_AREA)
+    out = []
+    for j in range(int(d * FPS) + 1):
+        u = j / (d * FPS); u = u * u * (3 - 2 * u); z = z0 + (z1 - z0) * u; cw = int(W / z); ch = int(H / z)
+        x = int(min(max((c0 + (c1 - c0) * u) * im.shape[1] - cw / 2, 0), im.shape[1] - cw)); y = (H - ch) // 2
+        out.append(cv2.resize(im[y:y + ch, x:x + cw], (W, H), interpolation=cv2.INTER_LINEAR))
+    return np.array(out)
 
 def shot_frames(name, t0, cx, d):
     cw = int(1080 * 9 / 16) // 2 * 2; x = int(min(max(cx * 1920 - cw / 2, 0), 1920 - cw))
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t0), "-t", str(d + 0.1), "-i", f"{RUSH}/{name}.MTS", "-an", "-sn", "-vf",
-                          f"yadif=0,fps={FPS},crop={cw}:1080:{x}:0,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6,"
+                          f"yadif=0,crop={cw}:1080:{x}:0,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6,"
                           "eq=contrast=1.07:saturation=1.12:gamma=1.03,colorbalance=rs=0.03:bs=-0.03",
                           "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
@@ -35,9 +48,10 @@ cur = (-1, None)
 for n in range(N):
     t = n / FPS; i = min(int(t / SEG), N_SHOT - 1); k = t - i * SEG
     if cur[0] != i:
-        name, t0, cx = SHOTS[i]; d = SEG + (1.2 if i == N_SHOT - 1 else 0); cur = (i, shot_frames(name, t0, cx, d))
+        d = SEG + (LAST if i == N_SHOT - 1 else 0)
+        cur = (i, photo_frames(*SHOTS[i], d) if SHOTS[i][0].endswith(".jpg") else shot_frames(*SHOTS[i], d))
     fr = cur[1]; f = fr[min(int(k * FPS), len(fr) - 1)].astype(np.float32) / 255
-    z = 1.0 + 0.05 * k / SEG + 0.06 * max(0, 1 - k / 0.2) ** 2      # slow push-in + small punch on each cut
+    z = 1.0 + (0.05 * k / SEG if not SHOTS[i][0].endswith(".jpg") else 0) + 0.06 * max(0, 1 - k / 0.2) ** 2      # slow push-in + small punch on each cut
     img = cv2.warpAffine(f, cv2.getRotationMatrix2D((W / 2, H / 2), 0, z), (W, H), borderMode=cv2.BORDER_REFLECT)
     for c in range(1, N_SHOT):                                       # a library transition over every cut
         frs, pk = TR[(c - 1) % len(TR)]; j = int(round((t - (c * SEG - pk)) * FPS))
