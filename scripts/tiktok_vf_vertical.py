@@ -2,7 +2,9 @@
 (upscaled to 1080x1920), the English caption band is blurred out and the French subtitles are written in its place, his logo
 top left (as on his Shorts), original sound (safety limiter only, optional gain).
 usage: tiktok_vf_vertical.py VIDEO CUES.txt OUT.mp4 MASK [GAIN_DB]
-MASK: x:y:w:h of the English caption band in source pixels, or « none » (no captions to hide: French ones in the lower third).
+MASK: x:y:w:h of the English caption band in source pixels, or « none » (no captions to hide: French ones in the lower third),
+      or several timed bands when the layout changes: « x:y:w:h@t0-t1;x:y:w:h@t0-t1 » (each French cue goes on the band
+      active at its start).
 CUES.txt: one cue per line, « start|end|A, B or C|text » — A white, B yellow, C light blue (same colours as the source captions)."""
 import sys, os, subprocess
 
@@ -14,9 +16,15 @@ W, H = 1080, 1920
 vw, vh = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                                            "-of", "csv=p=0", VIDEO]).decode().split(",")[:2])
 k = W / vw
+MASKS = []                                            # (x, y, w, h, t0, t1)
 if MASK != "none":
-    mx, my, mw, mh = map(int, MASK.split(":")); cy = int((my + mh / 2) * k)   # French subtitles centred on the old English line
-else: cy = int(H * 0.80)
+    for m in MASK.split(";"):
+        box, _, span = m.partition("@"); t0, t1 = map(float, span.split("-")) if span else (0, 1e9)
+        MASKS.append((*map(int, box.split(":")), t0, t1))
+def cy_at(t):                                         # French subtitles centred on the English line active at that time
+    for mx, my, mw, mh, t0, t1 in MASKS:
+        if t0 <= t < t1: return int((my + mh / 2) * k)
+    return int((MASKS[0][1] + MASKS[0][3] / 2) * k) if MASKS else int(H * 0.80)
 
 def ts(t): return f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
 ass = [f"""[Script Info]
@@ -36,15 +44,19 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
 for line in open(CUES, encoding="utf-8"):
     if not line.strip() or line.startswith("#"): continue
     s, e, who, txt = line.rstrip("\n").split("|", 3)
-    pop = rf"{{\an5\pos({W // 2},{cy})\fad(40,40)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}}"
+    pop = rf"{{\an5\pos({W // 2},{cy_at(float(s))})\fad(40,40)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}}"
     ass.append(f"Dialogue: 0,{ts(float(s))},{ts(float(e))},{who},,0,0,0,,{pop}{txt}")
 SUBS = os.path.splitext(OUT)[0] + ".ass"
 open(SUBS, "w", encoding="utf-8").write("\n".join(ass) + "\n")
 
 F = 18                                                # feathered edges so the blurred band does not read as a box
-fc = ((f"[0:v]split[a][b];[b]crop={mw + 2 * F}:{mh + 2 * F}:{mx - F}:{my - F},boxblur=16:4,eq=brightness=-0.10,format=rgba,"
-      f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*clip(min(min(X,W-1-X),min(Y,H-1-Y))/{F},0,1)'[m];"
-      f"[a][m]overlay={mx - F}:{my - F},") if MASK != "none" else "[0:v]") + (
+chain, last = [], "[0:v]"
+for n, (mx, my, mw, mh, t0, t1) in enumerate(MASKS):
+    chain.append(f"{last}split[a{n}][b{n}];[b{n}]crop={mw + 2 * F}:{mh + 2 * F}:{mx - F}:{my - F},boxblur=16:4,format=rgba,"
+                 f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*clip(min(min(X,W-1-X),min(Y,H-1-Y))/{F},0,1)'[m{n}];"
+                 f"[a{n}][m{n}]overlay={mx - F}:{my - F}:enable='between(t,{t0},{t1})'[o{n}];")
+    last = f"[o{n}]"
+fc = "".join(chain) + last + (
       f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.5[v1];"
       f"[1:v]scale=250:-1[lg];[v1][lg]overlay=26:30,"
       f"ass={SUBS}:fontsdir={os.path.expanduser('~/.fonts')},format=yuv420p[v]")

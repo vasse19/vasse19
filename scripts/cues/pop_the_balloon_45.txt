@@ -1,0 +1,17 @@
+# Pop The Balloon : la femme en noir (45 ans, B jaune) garde son ballon ; la candidate en bleu marine (A blanc) ; l'animatrice hors champ (C bleu).
+2.10|3.40|B|J'ai gardé mon ballon
+3.40|5.30|B|parce qu'il y a quelque chose de très solide chez toi,
+5.55|7.00|B|et ça me donne très envie
+7.00|8.70|B|de te connaître davantage.
+8.75|9.30|B|Merci.
+9.30|10.00|A|Oui.
+10.00|11.60|A|Merci…
+11.80|12.80|A|Est-ce que c'est quelqu'un qui…
+12.80|14.30|A|Elle est attirante aussi.
+14.85|16.35|C|OK, alors t'as des questions pour elle ?
+16.40|17.25|B|Oui.
+17.30|18.90|B|Tu veux encore des enfants ?
+19.60|20.00|A|Non.
+20.00|20.90|B|Non ?
+21.30|22.60|B|J'ai 45 ans.
+23.20|23.91|A|Ah mince…
