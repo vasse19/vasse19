@@ -1,11 +1,13 @@
-"""French version of a vertical TikTok that already has English captions burned in: the video stays vertical as it is
+r"""French version of a vertical TikTok that already has English captions burned in: the video stays vertical as it is
 (upscaled to 1080x1920), the English caption band is blurred out and the French subtitles are written in its place, his logo
 top left (as on his Shorts), original sound (safety limiter only, optional gain).
 usage: tiktok_vf_vertical.py VIDEO CUES.txt OUT.mp4 MASK [GAIN_DB]
 MASK: x:y:w:h of the English caption band in source pixels, or « none » (no captions to hide: French ones in the lower third),
       or several timed bands when the layout changes: « x:y:w:h@t0-t1;x:y:w:h@t0-t1 » (each French cue goes on the band
       active at its start).
-CUES.txt: one cue per line, « start|end|A, B or C|text » — A white, B yellow, C light blue (same colours as the source captions)."""
+CUES.txt: one cue per line, « start|end|A, B or C|text » — A white, B yellow, C light blue (same colours as the source captions);
+          « start|end|T@y|text » covers an on-screen title card (white rounded box centred at output y, black text, \N for
+          a line break) with its French version."""
 import sys, os, subprocess
 
 VIDEO, CUES, OUT, MASK = sys.argv[1:5]
@@ -38,12 +40,21 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: A,Poppins Black,78,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,7,3,8,50,50,0,1
 Style: B,Poppins Black,78,&H0028F0FF,&H0028F0FF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,7,3,8,50,50,0,1
 Style: C,Poppins Black,78,&H00FFB46E,&H00FFB46E,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,7,3,8,50,50,0,1
+Style: T,Poppins Black,60,&H00000000,&H00000000,&H00FFFFFF,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,0,1
+Style: TB,Poppins Black,44,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"""]
 for line in open(CUES, encoding="utf-8"):
     if not line.strip() or line.startswith("#"): continue
     s, e, who, txt = line.rstrip("\n").split("|", 3)
+    if who.startswith("T@"):                          # title card: rounded white box, then the black text on it
+        y = int(who[2:]); bw, bh, r = 940, 74 * (txt.count("\\N") + 1) + 52, 30; x0, y0 = (W - bw) // 2, y - bh // 2
+        rect = (f"m {r} 0 l {bw - r} 0 b {bw} 0 {bw} 0 {bw} {r} l {bw} {bh - r} b {bw} {bh} {bw} {bh} {bw - r} {bh} "
+                f"l {r} {bh} b 0 {bh} 0 {bh} 0 {bh - r} l 0 {r} b 0 0 0 0 {r} 0")
+        ass.append(f"Dialogue: 2,{ts(float(s))},{ts(float(e))},TB,,0,0,0,,{{\\an7\\pos({x0},{y0})\\p1}}{rect}{{\\p0}}")
+        ass.append(f"Dialogue: 3,{ts(float(s))},{ts(float(e))},T,,0,0,0,,{{\\an5\\pos({W // 2},{y})}}{txt}")
+        continue
     pop = rf"{{\an5\pos({W // 2},{cy_at(float(s))})\fad(40,40)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}}"
     ass.append(f"Dialogue: 0,{ts(float(s))},{ts(float(e))},{who},,0,0,0,,{pop}{txt}")
 SUBS = os.path.splitext(OUT)[0] + ".ass"
