@@ -68,7 +68,9 @@ CLIPS = os.path.join(REPO, "assets/extraits/musique")
 VCROP, VAR = "crop=608:1080:656:0", 608 / 1080      # his clips are 9:16 inside a blurred 16:9 frame
 INS = [(500.75, 9.0, "himra-zenith-live-16x9.mp4", 26.0),   # live au Zénith de Paris, 28/01/2026
        (578.85, 8.0, "himra-flammes-16x9.mp4", 1.5),        # Flammes 2026 : « c'est la première flamme de l'Afrique »
-       (347.6, 8.0, "himra-flammes-2025-prestation-16x9.mp4", 15.0)]  # sa prestation aux Flammes 2025        # Flammes 2026 : « c'est la première flamme de l'Afrique »
+       (347.6, 8.0, "himra-flammes-2025-prestation-16x9.mp4", 15.0),  # sa prestation aux Flammes 2025
+       (205.7, 8.0, "himra-yelams-08-07-2023-16x9.mp4", 8.5),          # concert au Yelam's, 8 juillet 2023
+       (222.6, 8.0, "himra-palais-de-la-culture-16x9.mp4", 4.0)]       # concert au Palais de la Culture        # Flammes 2026 : « c'est la première flamme de l'Afrique »
 INS.sort()
 VERT = lambda w, h: w / h
 INS_LOOK = {  # background, label, credit, quotes (clip seconds, « | » = line break), crop, aspect
@@ -76,12 +78,18 @@ INS_LOOK = {  # background, label, credit, quotes (clip seconds, « | » = line 
              [(0.3, 9.0, "28 JANVIER 2026|1er RAPPEUR IVOIRIEN|AU ZÉNITH")], VCROP, VAR),
     347.6: ("himra-flammes-2025.jpg", "HIMRA AUX FLAMMES 2025", "IMAGES : CÉRÉMONIE DES FLAMMES 2025",
             [(0.3, 8.0, "MAI 2025 · SA PRESTATION MARQUE LES ESPRITS")], None, 1294 / 714),
+    205.7: ("himra-yelams-8-juillet-2023.jpg", "HIMRA AU YELAM'S", "IMAGES : CONCERT YELAM'S · 08/07/2023",
+            [(0.3, 8.0, "ABIDJAN-TREICHVILLE · 8 JUILLET 2023")], None, 1292 / 724),
+    222.6: ("himra-affiche-palais-de-la-culture-27-juillet.jpg", "HIMRA AU PALAIS DE LA CULTURE", "IMAGES : CONCERT AU PALAIS DE LA CULTURE",
+            [(0.3, 8.0, "SALLE ANOUMABO · L'ASCENSION COMMENCE")], None, 1292 / 724),
     578.85: ("himra-flammes-trophees.jpg", "HIMRA AUX FLAMMES 2026", "SOURCE : TIKTOK @LESFLAMMESAWARDS",
              [(0.6, 2.9, "« MERCI TOUT LE MONDE »"), (2.9, 8.0, "« C'EST LA PREMIÈRE|FLAMME DE L'AFRIQUE »")], VCROP, VAR),
 }
 def R(t): return R0(t) + sum(d for at, d, *_ in INS if t >= at)
 INS_OUT = [(R0(at) + sum(d2 for at2, d2, *_ in INS if at2 < at), d, clip, ss, at) for at, d, clip, ss in INS]
 DUR = sum(b - a for a, b in segs) + sum(x[1] for x in INS); N = int(DUR * FPS)
+if os.environ.get("PRINT_R"):                          # output time of source times (to cut Shorts)
+    print(" ".join(f"{x}->{R(float(x)):.2f}" for x in os.environ["PRINT_R"].split(","))); sys.exit()
 if os.environ.get("EXPORT_WORDS"):                     # words with their time in the finished video (for Shorts captions)
     out = [{"w": w["w"], "s": R(w["s"]), "e": R(w["e"]), "src": w["s"]} for w in words if any(a <= w["s"] < b for a, b in segs)]
     json.dump({"words": out, "ins": INS_OUT}, open(os.environ["EXPORT_WORDS"], "w"), ensure_ascii=False); sys.exit()
@@ -604,8 +612,11 @@ for a, b, bgs, els in SC:
         if isinstance(el, V):
             t0 = a if el.t0 is None else R(el.t0); t1 = b if el.out is None else R(el.out)
             place(clip_audio(el.clip, el.ss, t1 - t0), t0, el.gain)
+SILENT = {"himra-yelams-08-07-2023-16x9.mp4", "himra-flammes-2025-prestation-16x9.mp4"}   # screen recordings sent without sound
 for o0, d, clip, ss, _at in INS_OUT:
-    place(clip_audio(clip, ss, d), o0, 1.0); place(whooshes[0][0], o0 - whooshes[0][1], 0.25)
+    if clip in SILENT: place(crowd[int(0.3 * SR):int((0.3 + d) * SR)] * np.linspace(1, 0.2, int(d * SR))[:len(crowd[int(0.3 * SR):int((0.3 + d) * SR)])], o0, 0.3)
+    else: place(clip_audio(clip, ss, d), o0, 1.0)
+    place(whooshes[0][0], o0 - whooshes[0][1], 0.25)
 for c in CHAPTERS:
     if c[2]: place(hit, R(c[0]), 0.45)
 for b_ in BURN_AT: place(burn_a, b_ - BURN_PEAK, 0.45)
@@ -616,11 +627,13 @@ sf.write(f"{WORK}/sfx.wav", sfx[:int(DUR * SR)], SR)
 # royalty-free bed (scripts/bg_music.py, made from scratch): silent under clip audio and inserts, ducked under the voice
 subprocess.run([sys.executable, os.path.join(REPO, "scripts/bg_music.py"), f"{WORK}/bed_raw.wav", f"{DUR:.2f}"], check=True)
 bed = sf.read(f"{WORK}/bed_raw.wav", dtype="float32")[0][:, 0]; env = np.ones(len(bed), np.float32)
-mute = [(o0, o0 + d) for o0, d, *_ in INS_OUT]
+mute = [(o0, o0 + d) for o0, d, clip, *_ in INS_OUT if clip not in SILENT]   # the bed plays under the silent recordings
 for a, b, bgs, els in SC:
     for el in els:
         if isinstance(el, V) and el.gain > 0: mute.append((a if el.t0 is None else R(el.t0), b if el.out is None else R(el.out)))
 for m0, m1 in mute: env[max(0, int((m0 - 0.6) * SR)):int((m1 + 0.6) * SR)] = 0
+for o0, d, clip, *_ in INS_OUT:
+    if clip in SILENT: env[int((o0 + 0.3) * SR):int((o0 + d - 0.3) * SR)] = 3.0          # music up while the silent recordings play
 k = int(1.2 * SR); env = np.convolve(env, np.ones(k, np.float32) / k, "same")
 sf.write(f"{WORK}/bed.wav", bed * env, SR)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-i", f"{WORK}/voice_ins.wav", "-i", f"{WORK}/sfx.wav", "-i", f"{WORK}/bed.wav", "-filter_complex",
