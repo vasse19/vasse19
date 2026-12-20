@@ -639,8 +639,8 @@ sf.write(f"{WORK}/bed.wav", bed * env, SR)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-i", f"{WORK}/voice_ins.wav", "-i", f"{WORK}/sfx.wav", "-i", f"{WORK}/bed.wav", "-filter_complex",
     "[1:a]highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=5:release=90:makeup=2dB,loudnorm=I=-14:TP=-1.5:LRA=7,"
     "aresample=48000,asetpts=N/SR/TB[vo];[2:a]aresample=48000,asetpts=N/SR/TB[fx];"
-    "[3:a]aresample=48000,asetpts=N/SR/TB,volume=0.3[bd];[vo]asplit[vo1][vo2];"
-    "[bd][vo2]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[bdk];"
+    "[3:a]aresample=48000,asetpts=N/SR/TB,volume=1.0[bd];[vo]asplit[vo1][vo2];"
+    "[bd][vo2]sidechaincompress=threshold=0.05:ratio=2.5:attack=30:release=500[bdk];"
     "[vo1][fx][bdk]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.75:level=false,aformat=sample_fmts=s16:channel_layouts=stereo[a]",
     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-cutoff", "18000", "-ar", "48000",
     "-movflags", "+faststart", "-shortest", OUT], check=True)
