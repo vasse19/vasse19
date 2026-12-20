@@ -67,11 +67,15 @@ def R0(t):
 CLIPS = os.path.join(REPO, "assets/extraits/musique")
 VCROP, VAR = "crop=608:1080:656:0", 608 / 1080      # his clips are 9:16 inside a blurred 16:9 frame
 INS = [(500.75, 9.0, "himra-zenith-live-16x9.mp4", 26.0),   # live au Zénith de Paris, 28/01/2026
-       (578.85, 8.0, "himra-flammes-16x9.mp4", 1.5)]        # Flammes 2026 : « c'est la première flamme de l'Afrique »
+       (578.85, 8.0, "himra-flammes-16x9.mp4", 1.5),        # Flammes 2026 : « c'est la première flamme de l'Afrique »
+       (347.6, 8.0, "himra-flammes-2025-prestation-16x9.mp4", 15.0)]  # sa prestation aux Flammes 2025        # Flammes 2026 : « c'est la première flamme de l'Afrique »
+INS.sort()
 VERT = lambda w, h: w / h
 INS_LOOK = {  # background, label, credit, quotes (clip seconds, « | » = line break), crop, aspect
     500.75: ("himra-affiche-zenith-28-01-2026.jpg", "HIMRA AU ZÉNITH DE PARIS", "IMAGES : ZÉNITH DE PARIS · 28/01/2026",
              [(0.3, 9.0, "28 JANVIER 2026|1er RAPPEUR IVOIRIEN|AU ZÉNITH")], VCROP, VAR),
+    347.6: ("himra-flammes-2025.jpg", "HIMRA AUX FLAMMES 2025", "IMAGES : CÉRÉMONIE DES FLAMMES 2025",
+            [(0.3, 8.0, "MAI 2025 · SA PRESTATION MARQUE LES ESPRITS")], None, 1294 / 714),
     578.85: ("himra-flammes-trophees.jpg", "HIMRA AUX FLAMMES 2026", "SOURCE : TIKTOK @LESFLAMMESAWARDS",
              [(0.6, 2.9, "« MERCI TOUT LE MONDE »"), (2.9, 8.0, "« C'EST LA PREMIÈRE|FLAMME DE L'AFRIQUE »")], VCROP, VAR),
 }
@@ -347,7 +351,7 @@ SCENES = [
     # --- 4. l'ascension ---
     (199.3, 209.0, "himra-yelams-8-juillet-2023.jpg", [C("himra-yelams-8-juillet-2023.jpg", CL, 540, 500), X(199.5, "UN CONCERT QUI MARQUE", CR, 220, 54, WHT),
         X(203.4, "YELAM'S", CR, 370, 110, YEL), X(204.5, "8 JUILLET 2023", CR, 520, 70, WHT, "box"), X(206.9, "IDK 2 VIENT DE SORTIR", CR, 680, 52, GOLD)]),
-    (209.0, 224.0, "himra-jeune-et-riche.jpg", [C("himra-jeune-et-riche.jpg", CL, 540, 500, None, out=218.8), C("himra-affiche-palais-de-la-culture-27-juillet.jpg", CL, 540, 440, 218.8),
+    (209.0, 224.0, "himra-jeune-et-riche.jpg", [C("tm-music.jpg", CL, 540, 400, 212.3, out=215.7), C("himra-jeune-et-riche.jpg", CL, 540, 500, 215.7, out=218.8), C("himra-affiche-palais-de-la-culture-27-juillet.jpg", CL, 540, 440, 218.8),
         X(210.4, "IL DEVIENT INDÉPENDANT", CR, 180, 56, WHT, "box"), X(212.3, "DISTRIBUTION : TM MUSIC", CR, 300, 52, WHT), X(215.7, "JEUNE ET RICHE", CR, 440, 90, YEL),
         X(218.8, "PALAIS DE LA CULTURE", CR, 600, 60, GOLD), X(219.4, "SAMEDI 27 JUILLET", CR, 710, 52, WHT, "box"), X(221.2, "L'ASCENSION COMMENCE", CR, 860, 62, RED)]),
     (224.0, 252.0, "himra-jeune-et-riche.jpg", [C("himra-jeune-et-riche.jpg", CL, 540, 520, None, out=247.5), C("yode-et-siro.jpg", CL, 540, 600, 247.5), X(224.9, "LA JEUNESSE AMBITIEUSE", CR, 170, 54, WHT, out=230.6),
@@ -371,14 +375,17 @@ SCENES = [
     (317.4, 325.0, "grid", [X(317.5, "LE MORCEAU DEVIENT UN HYMNE", 960, 180, 72, YEL), X(319.6, "CÔTE D'IVOIRE", 480, 420, 64, CI), X(321.1, "FRANCE", 960, 420, 64, WHT),
         X(322.4, "BELGIQUE", 1440, 420, 64, WHT), X(323.6, "LA DIASPORA AFRICAINE", 960, 620, 72, GOLD)]),
     # --- 6. les flammes 2025 ---
-    (325.0, 353.3, "himra-flammes-2025.jpg", [C("himra-flammes-2025.jpg", CL, 540, 640, None, out=344.4), C("dj-arafat.jpg", CL, 540, 640, 344.4), X(325.8, "MAI 2025", CR, 190, 90, YEL), X(328.3, "CÉRÉMONIE DES FLAMMES", CR, 320, 60, WHT, "box"),
+    (347.6, 353.3, "himra-flammes-2025.jpg", [C("himra-flammes-2025.jpg", CL, 540, 640), X(348.1, "SALUÉ DEPUIS ABIDJAN", CR, 330, 64, YEL),
+        X(349.4, "PAR DES PERSONNALITÉS PUBLIQUES", CR, 460, 44, WHT, "box")]),
+    (325.0, 347.6, "himra-flammes-2025.jpg", [C("himra-flammes-2025.jpg", CL, 540, 640, None, out=344.4), C("dj-arafat.jpg", CL, 540, 640, 344.4), X(325.8, "MAI 2025", CR, 190, 90, YEL), X(328.3, "CÉRÉMONIE DES FLAMMES", CR, 320, 60, WHT, "box"),
         X(330.5, "1re NOMINATION", CR, 450, 64, GOLD), X(338.6, "CATÉGORIE MUSIQUE AFRICAINE", CR, 570, 44, WHT), S(341.8, "PAS DE TROPHÉE", CR, 700, 66),
         X(344.4, "HOMMAGE À DJ ARAFAT SUR SCÈNE", CR, 840, 44, YEL)]),
     (353.3, 364.0, "grid", [X(353.4, "RETENEZ BIEN CETTE SOIRÉE", 960, 180, 80, YEL), X(355.1, "IL REPART SANS TROPHÉE", 960, 340, 60, WHT, "box"),
         X(357.6, "UN ÉCHEC ?", 960, 480, 96, RED), X(358.4, "LA SCÈNE POUR SE FAIRE CONNAÎTRE", 960, 640, 54, GOLD), X(361.1, "UN AN PLUS TARD… IL REVIENT", 960, 800, 62, YEL)]),
-    (364.0, 392.2, "grid", [X(366.6, "SES STREAMS · SA NOTORIÉTÉ", 960, 130, 54, WHT, "box"), X(371.4, "JUILLET 2025", 960, 250, 84, YEL),
-        X(373.0, "YARDLAND", 420, 430, 66, WHT, "box"), X(377.1, "LES ARDENTES", 960, 430, 66, WHT, "box"), X(377.6, "BELGIQUE", 960, 530, 44, WHT),
-        X(379.4, "IL Y RENCONTRE NINHO", 960, 620, 46, GOLD), C("ninho.jpg", 1500, 640, 300, 379.4, out=384.0), X(384.2, "K54", 1500, 430, 66, WHT, "box"), X(386.5, "UN WEEK-END INCROYABLE", 960, 800, 74, YEL)]),
+    (364.0, 392.2, "grid", [X(366.6, "SES STREAMS · SA NOTORIÉTÉ", 960, 130, 54, WHT, "box"), X(371.4, "JUILLET 2025", 960, 230, 72, YEL),
+        C("affiche-yardland-2025.jpg", 420, 520, 280, 373.0), X(373.0, "YARDLAND · PARIS", 420, 750, 40, WHT, "box"),
+        C("himra-affiche-les-ardentes-05-07-2025.jpg", 960, 520, 280, 377.1), X(377.1, "LES ARDENTES · BELGIQUE", 960, 750, 36, WHT, "box"), X(379.4, "IL Y RENCONTRE NINHO", 960, 830, 36, GOLD),
+        C("himra-affiche-quai-54-06-07-2025.jpg", 1500, 520, 280, 384.2), X(384.2, "QUAI 54", 1500, 750, 40, WHT, "box"), X(386.5, "UN WEEK-END INCROYABLE", 960, 960, 64, YEL)]),
     # --- 7. dashiba kumbachiba ---
     (392.2, 405.5, "himra-dashiba-kumbachiba.jpg", [C("himra-dashiba-kumbachiba.jpg", CL, 540, 520), X(393.4, "22 AOÛT", CR, 220, 96, YEL),
         X(398.9, "DASHIBA KUMBACHIBA", CR, 380, 70, GOLD), X(403.0, "13 TITRES", CR, 530, 84, WHT, "box")]),
@@ -466,6 +473,7 @@ SCENES = [
         X(790.8, "ON A HÂTE", 960, 590, 96, GOLD), X(792.9, "ÇA VA ÊTRE DU LOURD", 960, 760, 72, RED)]),
     (795.2, END + 1, "end", []),
 ]
+SCENES.sort(key=lambda s: s[0])
 CHAPTERS = [  # (source time, top, bottom)
     (0.0, "INTRO", ""), (31.2, "CHAPITRE 1", "LES DÉBUTS"), (84.0, "CHAPITRE 2", "LA DRILL IVOIRE"), (135.0, "CHAPITRE 3", "DEF JAM ET IDK"),
     (199.3, "CHAPITRE 4", "L'ASCENSION"), (283.0, "CHAPITRE 5", "NUMBER ONE"), (325.0, "CHAPITRE 6", "LES FLAMMES 2025"), (392.2, "CHAPITRE 7", "DASHIBA KUMBACHIBA"),
