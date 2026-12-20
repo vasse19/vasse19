@@ -334,7 +334,7 @@ SCENES = [
         X(58.4, "UN UNIVERS", 420, 870, 56, GOLD, "box"), X(59.0, "UNE IMAGE", 960, 870, 56, GOLD, "box"), X(59.6, "UNE ÉNERGIE", 1500, 870, 56, GOLD, "box")]),
     (61.9, 73.9, "himra-omega.jpg", [C("himra-omega.jpg", CL, 540, 520, 67.4), X(62.0, "UN GROUPE : SBS", CR, 200, 60, WHT, "box"), X(65.3, "PUIS EN SOLO", CR, 320, 64, YEL),
         X(67.4, "2018", CR, 480, 110, YEL), X(69.4, "OMEGA", CR, 640, 120, GOLD), X(70.8, "14 TITRES", CR, 790, 60, WHT, "box")]),
-    (73.9, 84.0, "jn.jpg", [C("jn.jpg", CL, 540, 480, 76.4), X(75.1, "IL ENCHAÎNE", CR, 220, 60, WHT), X(75.7, "« BRUTAL »", CR, 360, 120, YEL), X(76.4, "AVEC JN", CR, 510, 64, WHT, "box"),
+    (73.9, 84.0, "j-haine.jpg", [C("j-haine.jpg", CL, 540, 480, 76.4), X(75.1, "IL ENCHAÎNE", CR, 220, 60, WHT), X(75.7, "« BRUTAL »", CR, 360, 120, YEL), X(76.4, "AVEC J HAINE", CR, 510, 64, WHT, "box"),
         X(81.0, "UN JEUNE RAPPEUR", CR, 680, 60, GOLD), X(81.6, "QUI VEUT PERCER", CR, 780, 60, GOLD)]),
     # --- 2. la drill ivoire ---
     (84.0, 102.6, "grid", [X(86.2, "LA DRILL", 960, 140, 130, RED), X(89.7, "CHICAGO", 480, 350, 80, WHT, "box"), X(90.3, "SOUTH SIDE", 480, 460, 54, YEL),
@@ -360,7 +360,7 @@ SCENES = [
     (199.3, 209.0, "himra-yelams-8-juillet-2023.jpg", [C("himra-yelams-8-juillet-2023.jpg", CL, 540, 500), X(199.5, "UN CONCERT QUI MARQUE", CR, 220, 54, WHT),
         X(203.4, "YELAM'S", CR, 370, 110, YEL), X(204.5, "8 JUILLET 2023", CR, 520, 70, WHT, "box"), X(206.9, "IDK 2 VIENT DE SORTIR", CR, 680, 52, GOLD)]),
     (209.0, 224.0, "himra-jeune-et-riche.jpg", [C("tm-music.jpg", CL, 540, 400, 212.3, out=215.7), C("himra-jeune-et-riche.jpg", CL, 540, 500, 215.7, out=218.8), C("himra-affiche-palais-de-la-culture-27-juillet.jpg", CL, 540, 440, 218.8),
-        X(210.4, "IL DEVIENT INDÉPENDANT", CR, 180, 56, WHT, "box"), X(212.3, "DISTRIBUTION : TM MUSIC", CR, 300, 52, WHT), X(215.7, "JEUNE ET RICHE", CR, 440, 90, YEL),
+        X(210.4, "IL DEVIENT INDÉPENDANT", CR, 180, 56, WHT, "box"), X(212.3, "DISTRIBUTION : TIEME MUSIC", CR, 300, 52, WHT), X(215.7, "JEUNE ET RICHE", CR, 440, 90, YEL),
         X(218.8, "PALAIS DE LA CULTURE", CR, 600, 60, GOLD), X(219.4, "SAMEDI 27 JUILLET", CR, 710, 52, WHT, "box"), X(221.2, "L'ASCENSION COMMENCE", CR, 860, 62, RED)]),
     (224.0, 252.0, "himra-jeune-et-riche.jpg", [C("himra-jeune-et-riche.jpg", CL, 540, 520, None, out=247.5), C("yode-et-siro.jpg", CL, 540, 600, 247.5), X(224.9, "LA JEUNESSE AMBITIEUSE", CR, 170, 54, WHT, out=230.6),
         X(230.8, "SELON LA PRESSE IVOIRIENNE", CR, 170, 46, WHT, "box"),
@@ -375,8 +375,8 @@ SCENES = [
         X(276.6, "SA MÈRE LUI ÉCRIT", CR + 40, 700, 62, GOLD), X(279.4, "LE MESSAGE FAIT LE TOUR", CR + 40, 820, 48, WHT), X(280.2, "DES RÉSEAUX", CR + 40, 900, 48, WHT)]),
     # --- 5. number one ---
     (283.0, 303.5, "himra-minz-number-one.jpg", [C("himra-minz-number-one.jpg", CL, 540, 520), X(283.1, "MARS 2025", CR, 190, 90, YEL),
-        X(286.2, "AVEC LE NIGÉRIAN MINZ", CR, 320, 54, WHT, "box"), X(288.7, "NUMBER ONE", CR, 460, 116, GOLD), X(294.8, "DEUX MONDES", CR, 620, 64, WHT),
-        X(297.4, "DRILL IVOIRE × AFROBEAT", CR, 740, 52, CI), X(301.0, "ABIDJAN – LAGOS", CR, 870, 66, YEL)]),
+        X(286.2, "AVEC LE NIGÉRIAN MINZ", CR, 320, 54, WHT, "box"), X(288.7, "NUMBER ONE", CR, 450, 116, GOLD), X(290.4, "PROJET BIG AKA 4 AKA KAI", CR, 570, 44, WHT, "box"),
+        X(294.8, "DEUX MONDES", CR, 680, 60, WHT), X(297.4, "DRILL IVOIRE × AFROBEAT", CR, 780, 50, CI), X(301.0, "ABIDJAN – LAGOS", CR, 890, 64, YEL)]),
     (303.5, 317.4, "minz.jpg", [C("himra-minz-number-one.jpg", CL, 540, 520, None, out=306.6), C("tiakola.jpg", CL, 540, 520, 306.6, out=316.2), C("minz-2.jpg", CL, 540, 520, 316.2),
         X(304.2, "ANECDOTE", CR, 190, 64, WHT, "box"), X(306.6, "À LA BASE : TIAKOLA", CR, 330, 66, YEL), S(310.9, "PAS LE TEMPS", CR, 480, 70),
         X(314.0, "APPEL D'URGENCE", CR, 640, 62, RED), X(316.2, "MINZ", CR, 790, 120, GOLD)]),
@@ -393,16 +393,16 @@ SCENES = [
     (364.0, 392.2, "grid", [X(366.6, "SES STREAMS · SA NOTORIÉTÉ", 960, 130, 54, WHT, "box"), X(371.4, "JUILLET 2025", 960, 230, 72, YEL),
         C("affiche-yardland-2025.jpg", 420, 520, 280, 373.0), X(373.0, "YARDLAND · PARIS", 420, 750, 40, WHT, "box"),
         C("himra-affiche-les-ardentes-05-07-2025.jpg", 960, 520, 280, 377.1), X(377.1, "LES ARDENTES · BELGIQUE", 960, 750, 36, WHT, "box"), X(379.4, "IL Y RENCONTRE NINHO", 960, 830, 36, GOLD),
-        C("himra-affiche-quai-54-06-07-2025.jpg", 1500, 520, 280, 384.2), X(384.2, "QUAI 54", 1500, 750, 40, WHT, "box"), X(386.5, "UN WEEK-END INCROYABLE", 960, 960, 64, YEL)]),
+        C("himra-affiche-quai-54-06-07-2025.jpg", 1500, 520, 280, 384.2), X(384.2, "QUAI 54", 1500, 750, 40, WHT, "box"), X(386.5, "UN WEEK-END INCROYABLE", 960, 960, 64, YEL, out=389.6), X(389.6, "PROJET BIG AKA 4 AKA KAI", 960, 960, 56, GOLD, "box")]),
     # --- 7. dashiba kumbachiba ---
     (392.2, 405.5, "himra-dashiba-kumbachiba.jpg", [C("himra-dashiba-kumbachiba.jpg", CL, 540, 520), X(393.4, "22 AOÛT", CR, 220, 96, YEL),
-        X(398.9, "DASHIBA KUMBACHIBA", CR, 380, 70, GOLD), X(403.0, "13 TITRES", CR, 530, 84, WHT, "box")]),
-    (405.5, 439.0, "himra-dashiba-kumbachiba.jpg", [C("himra-dashiba-kumbachiba.jpg", CL, 540, 520, None, out=410.0), C("gazo.jpg", CL, 540, 500, 410.0, out=412.2), C("chef-g.jpg", CL, 540, 500, 412.2, out=415.0), C("himra-dashiba-kumbachiba.jpg", CL, 540, 520, 415.0), X(407.9, "SA GLOW", CR, 170, 54, WHT, "box"),
-        X(410.0, "TAPÉ CRÉÉ FEAT GAZO", CR, 270, 52, WHT, "box"), X(412.2, "225 BROOKLYN FEAT CHEF G", CR, 370, 48, WHT, "box"), X(415.0, "LE QUARTIER 2 FOIS", CR, 470, 52, WHT, "box"),
+        X(398.9, "DACHIBA KOUMGBA TCHAIBA", CR, 380, 70, GOLD), X(403.0, "13 TITRES", CR, 530, 84, WHT, "box")]),
+    (405.5, 439.0, "himra-dashiba-kumbachiba.jpg", [C("himra-dashiba-kumbachiba.jpg", CL, 540, 520, None, out=410.0), C("gazo.jpg", CL, 540, 500, 410.0, out=412.2), C("sheff-g.jpg", CL, 540, 500, 412.2, out=415.0), C("himra-dashiba-kumbachiba.jpg", CL, 540, 520, 415.0), X(407.9, "SA GLOW", CR, 170, 54, WHT, "box"),
+        X(410.0, "TAPÉ CRÉÉ FEAT GAZO", CR, 270, 52, WHT, "box"), X(412.2, "225 BROOKLYN FEAT SHEFF G", CR, 370, 48, WHT, "box"), X(415.0, "LE QUARTIER 2 FOIS", CR, 470, 52, WHT, "box"),
         X(427.2, "CHAQUE SON DÉPASSE", CR, 620, 56, YEL), X(428.6, "LE MILLION DE STREAMS", CR, 710, 56, YEL), X(432.9, "LE PLUS STREAMÉ : TAPÉ CRÉÉ", CR, 860, 46, GOLD)]),
-    (439.0, 465.5, "himra-dashiba-kumbachiba-dalshim.jpg", [C("himra-dashiba-kumbachiba-dalshim.jpg", CL, 540, 520, None, out=452.2), C("la-rafleuse.jpg", CL, 540, 640, 452.2, out=454.3), C("ayana-kamora.jpg", CL, 540, 500, 454.3, out=457.0), C("himra-dashiba-kumbachiba-dalshim.jpg", CL, 540, 520, 457.0), X(441.0, "LA RÉÉDITION", CR, 170, 60, WHT, "box"),
-        X(445.0, "DASHIBA KUMBACHIBA DALSHIM", CR, 290, 46, GOLD), X(448.2, "14 NOVEMBRE", CR, 400, 66, YEL), X(452.2, "RASTA FEAT LA RAFLEUSE", CR, 520, 46, WHT, "box"),
-        X(454.3, "SÉCURITÉ FEAT AYANA KAMORA", CR, 620, 42, WHT, "box"), Nn(462.2, 463.2, 100, CR, 780, 120, GOLD, " MILLIONS"), X(463.0, "DE STREAMS SUR SPOTIFY", CR, 900, 50, WHT)]),
+    (439.0, 465.5, "himra-dashiba-kumbachiba-dalshim.jpg", [C("himra-dashiba-kumbachiba-dalshim.jpg", CL, 540, 520, None, out=452.2), C("la-rafleuse.jpg", CL, 540, 640, 452.2, out=454.3), C("aya-nakamura.jpg", CL, 540, 500, 454.3, out=457.0), C("himra-dashiba-kumbachiba-dalshim.jpg", CL, 540, 520, 457.0), X(441.0, "LA RÉÉDITION", CR, 170, 60, WHT, "box"),
+        X(445.0, "DACHIBA KOUMGBA TCHAIBA DALSHIM", CR, 290, 46, GOLD), X(448.2, "14 NOVEMBRE", CR, 400, 66, YEL), X(452.2, "RASTA FEAT LA RAFLEUSE", CR, 520, 46, WHT, "box"),
+        X(454.3, "SÉCURITÉ FEAT AYA NAKAMURA", CR, 620, 42, WHT, "box"), Nn(462.2, 463.2, 100, CR, 780, 120, GOLD, " MILLIONS"), X(463.0, "DE STREAMS SUR SPOTIFY", CR, 900, 50, WHT)]),
     (465.5, 474.0, "himra-affiche-cabaret-sauvage-01-10-2025.jpg", [X(466.2, "1er OCTOBRE", 960, 100, 80, YEL), X(468.6, "CABARET SAUVAGE", 960, 210, 70, WHT, "box"),
         C("himra-affiche-cabaret-sauvage-01-10-2025.jpg", 960, 570, 960, 468.6), X(471.4, "COMPLET EN MOINS D'UNE SEMAINE", 960, 950, 56, GOLD)]),
     # --- 8. le zénith ---
@@ -484,7 +484,7 @@ SCENES = [
 SCENES.sort(key=lambda s: s[0])
 CHAPTERS = [  # (source time, top, bottom)
     (0.0, "INTRO", ""), (31.2, "CHAPITRE 1", "LES DÉBUTS"), (84.0, "CHAPITRE 2", "LA DRILL IVOIRE"), (135.0, "CHAPITRE 3", "DEF JAM ET IDK"),
-    (199.3, "CHAPITRE 4", "L'ASCENSION"), (283.0, "CHAPITRE 5", "NUMBER ONE"), (325.0, "CHAPITRE 6", "LES FLAMMES 2025"), (392.2, "CHAPITRE 7", "DASHIBA KUMBACHIBA"),
+    (199.3, "CHAPITRE 4", "L'ASCENSION"), (283.0, "CHAPITRE 5", "NUMBER ONE"), (325.0, "CHAPITRE 6", "LES FLAMMES 2025"), (392.2, "CHAPITRE 7", "DACHIBA KOUMGBA TCHAIBA"),
     (474.0, "CHAPITRE 8", "LE ZÉNITH"), (520.0, "CHAPITRE 9", "SINGLE D'OR"), (551.7, "CHAPITRE 10", "LA PREMIÈRE FLAMME"), (593.0, "CHAPITRE 11", "SORRY I'M BAD"),
     (605.0, "CHAPITRE 12", "EBIMPÉ"), (705.0, "CHAPITRE 13", "MON AVIS")]
 HOOK = (R(16.0), R(18.6))
@@ -647,7 +647,7 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-i", f"{WORK}/
 with open(os.path.splitext(OUT)[0] + "_chapitres.txt", "w") as f:
     for c in CHAPTERS:
         s = int(R(c[0])); nm = (c[2] or c[1]).lower()
-        for a_, b_ in (("def jam", "Def Jam"), ("idk", "IDK"), ("number one", "Number One"), ("flammes", "Flammes"), ("dashiba kumbachiba", "Dashiba Kumbachiba"),
+        for a_, b_ in (("def jam", "Def Jam"), ("idk", "IDK"), ("number one", "Number One"), ("flammes", "Flammes"), ("dachiba koumgba tchaiba", "Dachiba Koumgba Tchaiba"),
                        ("zénith", "Zénith"), ("sorry i'm bad", "Sorry I'm Bad"), ("ebimpé", "Ebimpé")): nm = nm.replace(a_, b_)
         nm = nm[0].upper() + nm[1:]
         f.write(f"{s // 60}:{s % 60:02d} {nm}\n")
