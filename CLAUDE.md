@@ -5,6 +5,8 @@ The owner is a French creator (« le Big Vass »). Reply in French. Channel pill
 - Editing style, workflow and parameters: `.claude/skills/montage-big-vass/SKILL.md` — use it whenever he
   asks to edit or analyse a video, or says « comme d'habitude ».
   Shorts default to the Kali Muscle style (`scripts/vlog_kali.py`, reference `wantche_platinum_trapper.mp4`).
+  Every Short ends with a call to action: run `scripts/add_cta.py` as the last step (see the skill).
+  Translations: add his Instagram badge @monsieurvass19 (`tiktok_sous_titres.py --insta`).
 - Tools: run `bash tools/setup.sh` if `whisper`, `hyperframes` or the Python venv are missing (see `tools/README.md`).
 - Scripts: `scripts/` (Python + ffmpeg pipelines), `showreel/` and `showreel-vertical/` (HyperFrames),
   `remotion/` (Remotion + Three.js 3D intro).

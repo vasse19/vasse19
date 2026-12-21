@@ -68,6 +68,7 @@ Transitions, sounds and backgrounds he supplied, kept in the repo (see `assets/R
 | Emphasis | names / brands in white `&H00FFFFFF`, strong words in red `&H002A2AFF` with a small zoom |
 | 3D cards | `scripts/fx3d.py` `text3d`: top line chrome, following lines red, InterDisplay Black Italic, rotated 5°, red blurred backdrop (`card`), over footage (`over`), or end card |
 | End card | « LE BIG / VASS » + `showreel/assets/logos/monsieur-vass.png`, replacing any CapCut outro |
+| Call to action | **Every Short, since 2026-12-21** (« pour chaque short, à la fin de la vidéo, faut mettre un call to action »): last step `scripts/add_cta.py IN OUT` (red « ABONNE-TOI ! » button, « LIKE · COMMENTE · PARTAGE », Insta badge @monsieurvass19, sparkle, last 3.2 s). Band layouts (`tiktok_sous_titres.py --insta`): `--y 330 --no-insta` |
 | B-roll | photo/cover as a card with gold rim over its own blurred copy; footage: 16:9 centred over blurred copy, or cropped vertical on the subject; muted |
 | Transitions | his « Burn Transition » clip, screen-blended, peak (0.39 s in) on 4–5 key moments, its own whoosh |
 | SFX | synthesized whoosh on cuts and B-roll, low hit on cards |
