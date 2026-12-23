@@ -1,7 +1,8 @@
 r"""French version of a vertical TikTok that already has English captions burned in: the video stays vertical as it is
 (upscaled to 1080x1920), the English caption band is blurred out and the French subtitles are written in its place, his logo
 top left (as on his Shorts), original sound (safety limiter only, optional gain).
-usage: tiktok_vf_vertical.py VIDEO CUES.txt OUT.mp4 MASK [GAIN_DB]
+usage: tiktok_vf_vertical.py VIDEO CUES.txt OUT.mp4 MASK [GAIN_DB] [--insta]
+--insta: his Instagram badge @monsieurvass19 centred near the bottom (y 1780).
 MASK: x:y:w:h of the English caption band in source pixels, or « none » (no captions to hide: French ones in the lower third),
       or several timed bands when the layout changes: « x:y:w:h@t0-t1;x:y:w:h@t0-t1 » (each French cue goes on the band
       active at its start).
@@ -10,8 +11,10 @@ CUES.txt: one cue per line, « start|end|A, B or C|text » — A white, B yellow
           a line break) with its French version."""
 import sys, os, subprocess
 
-VIDEO, CUES, OUT, MASK = sys.argv[1:5]
-GAIN = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
+INSTA = "--insta" in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != "--insta"]
+VIDEO, CUES, OUT, MASK = ARGS[:4]
+GAIN = float(ARGS[4]) if len(ARGS) > 4 else 0.0
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LOGO = os.path.join(REPO, "showreel/assets/logos/monsieur-vass.png")
 W, H = 1080, 1920
@@ -69,9 +72,11 @@ for n, (mx, my, mw, mh, t0, t1) in enumerate(MASKS):
     last = f"[o{n}]"
 fc = "".join(chain) + last + (
       f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.5[v1];"
-      f"[1:v]scale=250:-1[lg];[v1][lg]overlay=26:30,"
+      f"[1:v]scale=250:-1[lg];[v1][lg]overlay=26:30"
+      + ("[v2];[2:v]scale=600:-1[ig];[v2][ig]overlay=(W-w)/2:1780-overlay_h/2," if INSTA else ",") +
       f"ass={SUBS}:fontsdir={os.path.expanduser('~/.fonts')},format=yuv420p[v]")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO, "-i", LOGO, "-filter_complex", fc,
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO, "-i", LOGO,
+                *(["-i", os.path.join(REPO, "assets/icons/instagram-monsieurvass19.png")] if INSTA else []), "-filter_complex", fc,
                 "-map", "[v]", "-map", "0:a", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
                 "-af", f"volume={GAIN}dB,aresample=48000,alimiter=limit=0.89:level=false", "-c:a", "aac", "-b:a", "192k",
                 "-cutoff", "18000", "-movflags", "+faststart", OUT], check=True)
