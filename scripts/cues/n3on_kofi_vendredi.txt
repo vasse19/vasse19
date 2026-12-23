@@ -1,0 +1,20 @@
+# N3on (maillot du Ghana, A blanc) reçoit son prénom ghanéen : les Ghanéens (B jaune). Kofi = garçon né un vendredi.
+# Sous-titres anglais (mots-clés en haut, mots en bas) floutés avant le montage. 20,3-21,3 s non sous-titré (pas clair).
+0.10|1.00|B|Vendredi…
+1.05|2.30|A|C'est quoi le nom, du coup ?
+2.40|3.10|B|Kofi.
+3.10|3.60|A|Oui ?
+4.40|5.50|A|Comme « coffee »… la glace au café ?
+5.60|6.20|B|Kofi.
+6.20|7.05|B|Kofi, enchanté.
+7.05|8.20|B|Ouais, moi aussi je suis Kofi.
+9.80|10.90|A|Un seul de nous peut l'être.
+11.00|12.00|B|Non, tous.
+12.40|13.90|A|Je veux un nom que personne d'autre a.
+14.00|14.80|B|Je peux te donner ça.
+14.85|15.70|A|Ouais, donne-m'en un nouveau.
+15.70|17.10|B|Kofi, c'est le vrai,
+17.10|18.90|B|parce que la vérité, c'est que t'es né un vendredi.
+19.00|19.80|B|Tu peux pas changer ça.
+19.90|20.40|A|Je le garde.
+21.40|22.10|A|Bon, je le garde.
