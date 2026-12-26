@@ -1,6 +1,8 @@
-# L'homme qui filme (A blanc) et la jeune femme (B jaune). 4,4-8 s non sous-titré (pas clair).
+# L'homme qui filme (A blanc) et la jeune femme (B jaune). « Appelle ton ami » confirmé par Monsieur Vass.
 # « he had to bake » compris comme « bail » (il a filé) ; « to the car » pas sûr : traduit au sens général.
 3.40|4.30|A|Salut, ça va ?
+4.40|6.20|B|Non, je rigole pas avec toi.
+6.20|8.30|B|Appelle ton ami.
 10.50|14.20|B|Ton pote nous a emmenées prendre une glace,
 15.00|19.20|B|et c'est genre : « Prenez une glace par personne »,
 19.40|21.90|B|et après, il a filé, il est parti.
