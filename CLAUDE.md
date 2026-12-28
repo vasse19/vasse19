@@ -11,4 +11,4 @@ The owner is a French creator (« le Big Vass »). Reply in French. Channel pill
 - Scripts: `scripts/` (Python + ffmpeg pipelines), `showreel/` and `showreel-vertical/` (HyperFrames),
   `remotion/` (Remotion + Three.js 3D intro).
 - Brand assets: `showreel/assets/logos/monsieur-vass.png`; his transitions, sounds and backgrounds: `assets/`.
-- Finished videos live at the repository root.
+- Finished videos live at the repository root; translated videos (`*_vf.mp4`) go in `traductions/`.
