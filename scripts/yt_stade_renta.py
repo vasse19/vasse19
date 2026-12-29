@@ -585,7 +585,7 @@ for c in CHAPTERS:
     if c[2]: place(hit, R(c[0]), 0.45)
 for b_ in BURN_AT: place(burn_a, b_ - BURN_PEAK, 0.45)
 place(hit, HOOK[0], 0.5); place(riser, HOOK[0] - 2.95, 0.4)
-place(crowd[int(0.3 * SR):int(6.0 * SR)] * np.linspace(1, 0, int(5.7 * SR)), 0.0, 0.2)                      # 90 000 personnes
+_c = crowd[int(0.3 * SR):int(6.0 * SR)]; place(_c * np.linspace(1, 0, len(_c)), 0.0, 0.2)                      # 90 000 personnes
 for a, b, bgs, els in SC:
     for el in els:
         if isinstance(el, TK):
