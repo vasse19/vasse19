@@ -624,7 +624,7 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VIDEO_ONLY, "-i", f"{WORK}/
     "-movflags", "+faststart", "-shortest", OUT], check=True)
 with open(os.path.splitext(OUT)[0] + "_chapitres.txt", "w") as f:
     for c in CHAPTERS:
-        s = int(R(c[0])); nm = (c[2] or c[1]).lower()
+        s = 0 if c[0] == 0 else int(R(c[0])); nm = (c[2] or c[1]).lower()
         nm = nm.replace("|", " ")
         for a_, b_ in (("afrique", "Afrique"),): nm = nm.replace(a_, b_)
         nm = nm[0].upper() + nm[1:]
