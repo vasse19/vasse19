@@ -7,7 +7,7 @@ mettre les émotions ». Photos he sent (Tata Diba Diallo, Nomeledje Diby, TRK, 
 library, cut out (rembg) in B&W with coloured sticker outlines; crumpled paper, torn strips, stamps, typewriter, handwriting,
 small boxed captions, torn-paper transitions, risers from his library into the reveals, logo top left, synthesized beat.
 usage: papier_didi_b_tata_diba.py WORK OUT.mp4
-  WORK: voix.mp3, w.json + w3.json (Parakeet words), didib_cut.png (assets/artistes/didi-b.jpg), tata_cut.png, nomel_cut.png, trk_cut.png, himra_cut.png, diby.jpg"""
+  WORK: voix.mp3, new.m4a + nw.json (re-recorded « avait défendu Nomeledje Diby »), w.json + w3.json (Parakeet words), didib_cut.png (assets/artistes/didi-b.jpg), tata_cut.png, nomel_cut.png, trk_cut.png, himra_cut.png, diby.jpg"""
 import sys, os, json, subprocess, numpy as np, cv2
 from scipy.signal import butter, sosfilt
 from PIL import Image
@@ -17,7 +17,10 @@ from papier_fx import *
 WORK, OUT = sys.argv[1:3]
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); LIB = os.path.join(REPO, "assets"); FPS = 30
 SRC = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{WORK}/voix.mp3"]))
-GAPS = [(6.10, 6.45), (13.30, 13.52), (23.32, 23.72), (28.40, 28.60), (32.45, 32.95), (50.53, 50.75), (56.48, 56.68), (64.75, 1e9)]
+# His re-recording (new.m4a, « avait défendu Nomeledje Diby ») replaces « avait tenu à défendre Nomlesh Jibi » (source 31.80-35.02):
+# the new take (0.50-2.62 s of new.m4a) is laid at 31.80 and the rest of the old passage is cut as a gap.
+REPL_A, REPL_B, NEW0, NEW1 = 31.80, 35.02, 0.50, 2.62
+GAPS = [(6.10, 6.45), (13.30, 13.52), (23.32, 23.72), (28.40, 28.60), (REPL_A + NEW1 - NEW0, REPL_B), (50.53, 50.75), (56.48, 56.68), (64.75, 1e9)]
 def to(t): return t - sum(min(max(t - a, 0), b - a) for a, b in GAPS)
 def tv(o):
     t = o
@@ -29,6 +32,9 @@ DUR = to(SRC); N = int(DUR * FPS)
 # ---------- words: w.json, with 23.8-41.0 taken from w3.json (the French pass) ----------
 ws = [w for w in json.load(open(f"{WORK}/w.json")) if not 23.8 <= w["s"] < 41.0]
 ws += [w for w in json.load(open(f"{WORK}/w3.json")) if 23.8 <= w["s"] < 41.0] + [{"w": "manageuse,", "s": 39.16, "e": 39.8}]
+ws = [w for w in ws if not REPL_A <= w["s"] < REPL_B]
+NEWW = {"Nomeles": "Nomeledje", "Diby.": "Diby."}
+ws += [{"w": NEWW.get(w["w"], w["w"]), "s": REPL_A + w["s"] - NEW0, "e": REPL_A + w["e"] - NEW0} for w in json.load(open(f"{WORK}/nw.json"))]
 ws.sort(key=lambda w: w["s"])
 REN = [(2.64, "Vass"), (8.80, "Diba Diallo"), (12.32, "Conspiration."), (18.22, "Himra,"), (19.58, "Nomeledje"), (20.22, "Diby,"),
        (21.10, "Diby"), (21.58, "Production,"), (25.69, "se sont"), (26.33, "fâchés,"), (27.13, "fans"), (27.61, "Conspiration."),
@@ -118,8 +124,8 @@ SCENES = [
                   (22.62, "enj", 540, 1480, "pop", -3)]),
  (24.73, "grey", [(24.90, "c_ink", 540, 1050, "pop", 0), (25.45, "fache", 540, 300, "pop", 0), (27.61, "consp", 540, 470, "pop", -2),
                   (26.33, "fache2", 540, 1050, "pop", 0)]),
- (28.65, "kraft", [(29.61, "live", 780, 330, "pop", 0), (30.49, "tata2", 380, 1130, "slide", 0), (33.29, "defend", 700, 700, "pop", -4),
-                   (33.85, "nomel2", 790, 1250, "slide", 0)]),
+ (28.65, "kraft", [(29.61, "live", 780, 330, "pop", 0), (30.49, "tata2", 380, 1130, "slide", 0), (32.26, "defend", 700, 700, "pop", -4),
+                   (32.90, "nomel2", 790, 1250, "slide", 0)]),
  (35.05, "navy", [(37.61, "contre", 540, 320, "pop", 0), (38.81, "lamana", 540, 490, "pop", -2), (41.08, "artistes", 540, 690, "pop", -3),
                   (41.96, "diby2", 540, 1180, "slide", 4)]),
  (43.08, "cream", [(43.08, "trk", 540, 1150, "slide", 0), (43.40, "trk_t", 540, 300, "pop", -3), (46.36, "cult", 540, 1420, "pop", 0)]),
@@ -219,6 +225,10 @@ for t0 in (26.33, 46.36, 53.44): place(fx, hit, to(t0), 0.35)
 for a, b, txt, *_ in TYPED:
     for j in range(len(txt)): place(fx, click, to(a + (b - a) * j / len(txt)), 0.08)
 src = load(f"{WORK}/voix.mp3"); voice = []; prev = 0.0; n_ = int(0.015 * SR)
+new = load(f"{WORK}/new.m4a")[int(NEW0 * SR):int(NEW1 * SR)]; old = src[int(REPL_A * SR):int(REPL_B * SR)]
+rms = lambda x: np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2)) + 1e-9
+new = new * (rms(old) / rms(new)); f_ = int(0.01 * SR); new[:f_] *= np.linspace(0, 1, f_); new[-f_:] *= np.linspace(1, 0, f_)
+src[int(REPL_A * SR):int(REPL_A * SR) + len(new)] = new           # his new take, loudness matched to the original
 for a, b in GAPS + [(SRC, SRC)]:
     seg = src[int(prev * SR):int(min(a, SRC) * SR)].copy()
     if len(seg) > 2 * n_: seg[:n_] *= np.linspace(0, 1, n_); seg[-n_:] *= np.linspace(1, 0, n_)
