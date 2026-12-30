@@ -5,7 +5,7 @@
   Versilian Community Sample Library. Musique et bruitages originaux (mix.py).
 - Police Anton (Vernon Adams), SIL OFL 1.1 : fonts/OFL-Anton.txt
 - Moteur engine/pop.js et outils de rendu : lemo-opuscar, licence MIT : engine/LICENSE-MIT.txt
-- Images : tout est dessiné en code. Aucune photo, pochette ni logo.
+- Images : tout est dessiné en code, personnages compris (perso.js, caricature). Aucune photo ni pochette.
 
 Chiffres (premières semaines, France)
 - Trône, plus de 61 000 : https://www.chartsinfrance.net/actualite/news-116983.html

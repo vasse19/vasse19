@@ -18,3 +18,4 @@ Logline : 7 786 ventes ressemblent à une fin, jusqu'à ce qu'on regarde ce que 
 Un minutage unique (timeline.json) pilote image, sous-titres et son ; `gaps` ajoute des respirations à la voix.
 Version « mr vass » : voix ElevenLabs lecture_1.mp3. Le tableau garde les temps de la première voix ; `warp` les relie à la nouvelle.
 Première version : ../booba_ses_chiffres.mp4 (voix.mp3, commit 876b808).
+Version « persos » : petit Booba (caricature BD), fans et Big Vass à tête de disque d'or, dessinés dans perso.js. Le film sans personnages : ../booba_ses_chiffres_voix_vass.mp4 (commit 'film fini avec la voix « mr vass »').
