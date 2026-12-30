@@ -43,8 +43,8 @@ export function createPersos(pop) {
       torso: () => {
         for (const s of [-1, 1]) { const p = [[s * 74, -205], [s * 44, -222], [s * 40, -196], [s * 58, -170]]; paint(p, SK); pop.line([[s * 42, -220], [s * 40, -196], [s * 58, -168]], 6, { taper: 0 }); }
         body(rectPts(-27, -258, 54, 50), SK, 8); paint(rectPts(-60, -104, 120, 14), T.white); pop.black(rectPts(-62, -92, 124, 6));
-        const c = el(0, -222, 40, rase ? 66 : 56, .12, Math.PI - .12); pop.line(c, rase ? 28 : 20, { taper: 0, weight: 0 }); pop.fill(pop.ribbon(c, rase ? 16 : 10, { taper: .001, tmin: 1 }), rase ? T.white : T.yellow);
-        if (rase) { for (let k = 1; k < 9; k++) { const q = c[k * 4 + 2]; q && pop.black(el(q[0], q[1], 4)); } body(el(0, -152, 21, 24), T.white, 8); paint(el(0, -152, 9, 11), T.yellow); } else body(el(0, -164, 15), T.yellow, 7);
+        const c = el(0, -222, 40, rase ? 66 : 56, .12, Math.PI - .12); pop.line(c, rase ? 28 : 20, { taper: 0, weight: 0 }); pop.fill(pop.ribbon(c, rase ? 16 : 10, { taper: .001, tmin: 1 }), T.white);
+        if (rase) { for (let k = 1; k < 9; k++) { const q = c[k * 4 + 2]; q && pop.black(el(q[0], q[1], 4)); } body(el(0, -152, 21, 24), T.white, 8); paint(el(0, -152, 9, 11), T.yellow); } else body(el(0, -164, 15), T.white, 7);
       },
     }, () => {
       const sw = k => Math.sin(t * 5 + k) * 7 + (o.sway || 0);

@@ -7,7 +7,7 @@ const W = 1080, H = 1920, HW = W / 2, HH = H / 2;
 const pop = createPop(document.getElementById('c'), { W, H }); pop.lineK = 1;
 window.DUR = TL.dur; const { himra, fan, vass, crown } = createPersos(pop);
 const hop = (t, a, b, h) => { const u = seg(t, a, b); return 4 * h * u * (1 - u); };
-const photo = new Image(); photo.src = 'himra_zenith.jpg'; await photo.decode();
+const photo = new Image(); photo.src = 'himra_portrait.jpg'; await photo.decode();
 const circ = (r, x = 0, y = 0, n = 72) => ellipsePts(x, y, r, r, n);
 const ring = (r0, r1) => { const p = new Path2D(); p.arc(0, 0, r1, 0, TAU); p.closePath(); p.moveTo(r0, 0); p.arc(0, 0, r0, 0, TAU, true); p.closePath(); return p; };
 const wedge = (r0, r1, a0, a1) => ellipsePts(0, 0, r1, r1, 14, a0, a1).concat(ellipsePts(0, 0, r0, r0, 14, a1, a0));

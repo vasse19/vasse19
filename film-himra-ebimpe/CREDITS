@@ -1,8 +1,8 @@
 « Himra : du Zénith à Ébimpé » — éléments tiers et sources
 
 - Voix : clone ElevenLabs « mr vass » de Monsieur Vass (voix/lecture_1.mp3, Eleven v4).
-- Photo himra_zenith.jpg : Himra au Zénith de Paris, 28/01/2026, reprise de himra_bilan_2026_youtube.mp4 (visuel du Zénith) et simplifiée en aplats. Droits de la photo non vérifiés.
-- Personnages : caricatures BD dessinées en code (perso.js), Himra d'après ses images dans les vidéos du dépôt.
+- Photo himra_portrait.jpg : portrait d'Himra, assets/artistes/himra.jpg (branche claude/brave-rubin-26nq7d), recadré et simplifié en aplats. Droits de la photo non vérifiés.
+- Personnages : caricatures BD dessinées en code (perso.js), Himra d'après ses photos (portrait, Flammes, Zénith).
 - Instruments (CC0 1.0) : jazz_bass, Karoryfer Samples ; vibraphone, marimba, glockenspiel, shaker, conga, claps, Versilian Community Sample Library. Musique et bruitages originaux (mix.py).
 - Police Anton (Vernon Adams), SIL OFL 1.1 : fonts/OFL-Anton.txt
 - Moteur engine/pop.js et outils de rendu : lemo-opuscar, licence MIT : engine/LICENSE-MIT.txt
