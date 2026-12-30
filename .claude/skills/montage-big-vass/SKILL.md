@@ -218,4 +218,7 @@ strip, Anton, typewriter Special Elite, handwriting Caveat), his facecam cut out
 the black chair removed at his sides) in B&W with a thick coloured sticker outline over a rough circle, the artist's images as
 taped torn photos, rubber stamps, a ticket, hand-drawn arrows, small white caption box (active word black, others grey),
 torn-paper slide transitions with a rip sound. Still the logo top left and the CTA (`add_cta.py`, default y) at the end.
-Not his default yet: Kali stays the default until he says otherwise.
+**Default for his facecam Shorts since 2026-12-30 (« pour le moment on va tester le style papier »)**, until he says otherwise;
+Kali on request. His preferences on it: his head keeps its natural position (no auto-centring — he tried it and reverted),
+risers from `assets/sfx/riser-metallic-transition.mp3` (the 1.0–3.0 s build-up) ending on each big reveal + synth-hit.
+Ask him for 4-5 visuals (covers, stage photos, posters) per video: the style needs images.
