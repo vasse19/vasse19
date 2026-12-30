@@ -1,4 +1,4 @@
-# Booba : 7 786 (59 s, 1080×1920, 24 i/s, voix de Monsieur Vass)
+# Booba : 7 786 (58 s, 1080×1920, 24 i/s, voix de Monsieur Vass)
 
 Structures envisagées : 1) compte à rebours des albums ; 2) procès (accusation, défense) ;
 3) **retenue : un chiffre qui a l'air d'une fin, puis tout ce qu'il ne dit pas.**
@@ -16,3 +16,5 @@ Logline : 7 786 ventes ressemblent à une fin, jusqu'à ce qu'on regarde ce que 
 | 43,5–46,7 | LE BRUIT / PAS LA CARRIÈRE | la phrase à retenir |
 | 46,7–55 | FLOP ou PLATINE ?, signature | question au public |
 Un minutage unique (timeline.json) pilote image, sous-titres et son ; `gaps` ajoute des respirations à la voix.
+Version « mr vass » : voix ElevenLabs lecture_1.mp3. Le tableau garde les temps de la première voix ; `warp` les relie à la nouvelle.
+Première version : ../booba_ses_chiffres.mp4 (voix.mp3, commit 876b808).

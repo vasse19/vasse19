@@ -5,7 +5,10 @@ const TL = await (await fetch('timeline.json')).json();
 const W = 1080, H = 1920, HW = W / 2, HH = H / 2;
 const pop = createPop(document.getElementById('c'), { W, H }); pop.lineK = 1;
 window.DUR = TL.dur;
-const V = s => s + TL.gaps.reduce((a, g) => a + (s > g[0] ? g[1] : 0), 0);          // seconde de la voix → seconde du film
+// Les scènes sont écrites sur la première voix ; `warp` relie leurs repères [temps des scènes, temps du film] à la voix actuelle.
+const gap = (gs, s) => s + gs.reduce((a, g) => a + (s > g[0] ? g[1] : 0), 0);
+const V = s => gap(TL.gaps_scenes, s), VS = s => gap(TL.gaps, s);                      // seconde de voix → temps des scènes / du film
+const remap = (x, i, o) => { const w = TL.warp; let k = 1; while (k < w.length - 1 && x > w[k][i]) k++; return w[k - 1][o] + (x - w[k - 1][i]) * (w[k][o] - w[k - 1][o]) / (w[k][i] - w[k - 1][i]); };
 const circ = (r, x = 0, y = 0, n = 72) => ellipsePts(x, y, r, r, n);
 const ring = (r0, r1) => { const p = new Path2D(); p.arc(0, 0, r1, 0, TAU); p.closePath(); p.moveTo(r0, 0); p.arc(0, 0, r0, 0, TAU, true); p.closePath(); return p; };
 const wedge = (r0, r1, a0, a1) => ellipsePts(0, 0, r1, r1, 14, a0, a1).concat(ellipsePts(0, 0, r0, r0, 14, a1, a0));
@@ -181,19 +184,20 @@ function fin(t) {
 }
 const SC = [[0, hook], [A1, wall], [9.65, bars], [27.9, drown], [30.68, wait], [V(30.62), platine], [V(35.35), diamant], [V(39.15), stade], [V(43.44), bruit], [V(46.7), question], [V(52.95), fin]];
 const CUT = new Set([1, 3, 4]);                          // continuité ou coupe franche ; ailleurs, une nouvelle feuille glisse
-window.SCENES = SC.map(s => s[0]);
+window.SCENES = SC.map(s => remap(s[0], 0, 1));
 function subtitle(t) {
-  const c = TL.subs.filter(s => t >= V(s[0]) - .04 && t < V(s[1]) + .04).pop(); if (!c) return;
+  const c = TL.subs.filter(s => t >= VS(s[0]) - .04 && t < VS(s[1]) + .04).pop(); if (!c) return;
   let size = 60; const w0 = pop.measure(c[2], { size }); if (w0 > 920) size *= 920 / w0; const w = Math.min(w0, 920) + 60, y = 668;
   pop.fill(rectPts(-w / 2 + 9, y - 50 + 9, w, 100), T.red); pop.shape(rectPts(-w / 2, y - 50, w, 100), T.white, 6, { closed: true }); pop.text(c[2], 0, y + 3, { size });
 }
-window.render = t => {
+window.render = tf => {
+  const t = remap(tf, 1, 0);
   let n = 0; while (n + 1 < SC.length && t >= SC[n + 1][0]) n++;
   pop.begin({ x: 0, y: 0, zoom: 1 });
   const u = seg(t, SC[n][0], SC[n][0] + .2);
   if (n && !CUT.has(n) && u < 1) { SC[n - 1][1](t); pop.reads = []; pop.save(); pop.translate((n % 2 ? 1 : -1) * (1 - eo(u)) * (W + 40), 0); pop.clip(PAGE); SC[n][1](t); pop.restore(); pop.reads = []; }
   else SC[n][1](t);
-  if (t < V(52.95)) subtitle(t);
+  if (t < V(52.95)) subtitle(tf);
   const q = 1 - eo(seg(t, 0, .3)); pop.present({ cell: 13, offMax: t < .3 ? 26 : 4, ...(q > 0 ? { off: [[-22 * q, 8 * q], [1.2 + 20 * q, -.8], [-1, 1 - 18 * q]] } : {}) });
 };
 window.TEXTS = () => pop.reads.slice();
