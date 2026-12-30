@@ -1,0 +1,7 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><style>@font-face{font-family:Anton;src:url(fonts/anton.woff2)}
+body{margin:0;width:1280px;height:720px;background:radial-gradient(900px 420px at 50% 105%,#3a2710,#0c0d12 75%);font-family:Anton;color:#EFE8DA;text-align:center;position:relative;overflow:hidden}
+h1{font-size:250px;line-height:1;margin:0;padding-top:70px;font-weight:400;letter-spacing:6px}p{font-size:112px;line-height:1;margin:34px 0 0;color:#F0BE6A;letter-spacing:3px}
+svg{position:absolute;left:0;bottom:0}img{position:absolute;right:26px;top:22px;width:104px}</style>
+<h1>YAOUNDÉ</h1><p>26 DÉCEMBRE</p><img src="logo.png"><svg width="1280" height="200" id="s"></svg>
+<script>let o='<defs><radialGradient id="g"><stop offset="0" stop-color="#F0B054" stop-opacity=".45"/><stop offset="1" stop-color="#F0B054" stop-opacity="0"/></radialGradient></defs>';
+for(let k=0;k<21;k++){const x=640+(k-10)*58,y=120+Math.sin(k*1.7)*8;o+=`<circle cx="${x}" cy="${y-22}" r="70" fill="url(#g)"/><rect x="${x-8}" y="${y}" width="16" height="90" fill="#D9C8A8"/><path transform="translate(${x} ${y-4})" d="M0-38C13-18 11 0 0 0C-11 0-13-18 0-38Z" fill="#F6A93C"/><path transform="translate(${x} ${y-5})" d="M0-21C6-10 5-1 0-1C-5-1-6-10 0-21Z" fill="#FFF0C4"/>`}s.innerHTML=o</script></html>
