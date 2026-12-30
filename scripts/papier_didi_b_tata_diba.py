@@ -7,7 +7,7 @@ mettre les émotions ». Photos he sent (Tata Diba Diallo, Nomeledje Diby, TRK, 
 library, cut out (rembg) in B&W with coloured sticker outlines; crumpled paper, torn strips, stamps, typewriter, handwriting,
 small boxed captions, torn-paper transitions, risers from his library into the reveals, logo top left, synthesized beat.
 usage: papier_didi_b_tata_diba.py WORK OUT.mp4
-  WORK: voix.mp3, w.json + w3.json (Parakeet words), tata_cut.png, nomel_cut.png, trk_cut.png, himra_cut.png, diby.jpg"""
+  WORK: voix.mp3, w.json + w3.json (Parakeet words), didib_cut.png (assets/artistes/didi-b.jpg), tata_cut.png, nomel_cut.png, trk_cut.png, himra_cut.png, diby.jpg"""
 import sys, os, json, subprocess, numpy as np, cv2
 from scipy.signal import butter, sosfilt
 from PIL import Image
@@ -74,7 +74,8 @@ E = {
  "logo": shadow(BIGLOGO), "bv": T("c'est le Big Vass !", HAND, 96, INK), "c_red": circle(720, RED, 1),
  "incr": strip("C'EST INCROYABLE", ANTON, 120, WHITE + (255,), RED, 12),
  "didi": T("DIDI B", ANTON, 230, WHITE, 8, INK), "mana": strip("& SA MANAGEUSE", ANTON, 96, INK + (255,), PAPER, 2),
- "tata": sticker(cut("tata", 900), ORANGE, 16), "tata_n": T("Tata Diba Diallo", HAND, 100, WHITE), "c_lime": circle(760, LIME, 2),
+ "tata": sticker(cut("tata", 900), ORANGE, 16), "tata_s": sticker(cut("tata", 680), ORANGE, 14),
+ "didib": sticker(cut("didib", 700), LIME, 14), "didib3": sticker(cut("didib", 620), LIME, 14), "tata_n": T("Tata Diba Diallo", HAND, 100, WHITE), "c_lime": circle(760, LIME, 2),
  "pied": stamp(["MIS À PIED"], RED, 110, -8, 3, CREAM), "fans": T("par les fans de la Conspiration", HAND, 76, WHITE),
  "pole": strip("LA POLÉMIQUE", ANTON, 150, WHITE + (255,), RED, 4), "himra": sticker(cut("himra", 760), LIME, 14),
  "himra_n": T("chez Himra", HAND, 90, WHITE), "nomel": sticker(cut("nomel", 820), ORANGE, 16),
@@ -109,8 +110,8 @@ def typed(key, txt, size, col, t, t0, t1):
 SCENES = [
  (0.00, "kraft", [(0.00, "c_red", 540, 900, "pop", 0), (0.10, "logo", 540, 900, "pop", -3), (2.40, "bv", 540, 1380, "pop", -4)]),
  (3.68, "cream", [(5.04, "incr", 540, 800, "pop", -3)]),
- (6.56, "grey", [(6.56, "didi", 540, 260, "pop", 0), (7.52, "mana", 540, 450, "pop", -2), (7.76, "c_lime", 540, 1150, "pop", 0),
-                 (7.80, "tata", 540, 1160, "slide", 0), (8.80, "tata_n", 760, 600, "pop", 6), (10.56, "pied", 540, 1380, "pop", 0)]),
+ (6.56, "grey", [(6.56, "didi", 540, 260, "pop", 0), (7.52, "mana", 540, 450, "pop", -2), (6.60, "didib", 300, 1120, "slide", -3),
+                 (7.80, "tata_s", 770, 1160, "slide", 3), (8.80, "tata_n", 760, 660, "pop", 6), (10.56, "pied", 540, 1420, "pop", 0)]),
  (11.36, "navy", [(11.36, "c_red", 540, 1000, "pop", 0), (11.50, "tata", 540, 1020, "pop", 0), (11.76, "fans", 540, 330, "pop", -3)]),
  (13.58, "kraft", [(16.70, "pole", 540, 270, "pop", -2), (17.20, "himra", 300, 1120, "slide", -4), (18.22, "himra_n", 300, 640, "pop", -6)]),
  (19.10, "navy", [(19.10, "nomel", 540, 1130, "slide", 0), (19.58, "nomel_n", 540, 330, "pop", -3), (21.10, "diby", 830, 640, "pop", 7),
@@ -122,8 +123,8 @@ SCENES = [
  (35.05, "navy", [(37.61, "contre", 540, 320, "pop", 0), (38.81, "lamana", 540, 490, "pop", -2), (41.08, "artistes", 540, 690, "pop", -3),
                   (41.96, "diby2", 540, 1180, "slide", 4)]),
  (43.08, "cream", [(43.08, "trk", 540, 1150, "slide", 0), (43.40, "trk_t", 540, 300, "pop", -3), (46.36, "cult", 540, 1420, "pop", 0)]),
- (47.08, "grey", [(49.40, "himra3", 280, 1150, "slide", -4), (49.40, "himra_t", 280, 760, "pop", -4), (50.04, "didi3", 820, 1180, "pop", 4),
-                  (49.88, "vs", 560, 880, "pop", -6)]),
+ (47.08, "grey", [(49.40, "himra3", 280, 1150, "slide", -4), (49.40, "himra_t", 280, 760, "pop", -4), (49.88, "didib3", 800, 1150, "slide", 4),
+                  (50.04, "didi3", 800, 760, "pop", 4), (49.88, "vs", 540, 1000, "pop", -6)]),
  (51.28, "kraft", [(54.56, "kiffer1", 540, 640, "pop", 0), (55.20, "kiffer2", 540, 830, "pop", -2), (53.44, "pardon", 540, 1250, "pop", 0)]),
  (56.72, "navy", [(58.24, "coeur", 760, 560, "pop", -6), (58.96, "arr1", 540, 860, "pop", 0), (59.92, "arr2", 540, 1050, "pop", -3)]),
  (60.96, "cream", [(60.96, "logo2", 540, 950, "pop", 0), (62.64, "avis", 540, 330, "pop", -4)]),
@@ -144,7 +145,7 @@ def draw_scene(i, t):
         if t0 <= a < t1:
             el = typed(ki, txt, 60, col, t, a, b)
             if el is not None: paste(img, el, cx, cy)
-    if i == 2 and t >= 8.80: paste(img, E["A1"], 700, 780, 1, min((t - 8.80) / 0.2, 1))
+    if i == 2 and t >= 8.80: paste(img, E["A1"], 720, 820, 1, min((t - 8.80) / 0.2, 1))
     return img
 
 TEAR = np.asarray(torn_mask(W, 160, 11, "t", 22), np.float32)[..., None] / 255
