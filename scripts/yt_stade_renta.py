@@ -65,15 +65,23 @@ def R0(t):
 CLIPS = os.path.join(REPO, "assets/extraits")
 VCROP, VAR = "crop=1920:906:0:66", 1920 / 906      # Rapelite interview: black bars removed
 VALD = "rapelite-vald-500000-accorhotels-arena.mp4"
-INS = [(215.9, 5.2, VALD, 2.3),                        # « 9 sur 10 ne prennent pas un euro et s'endettent »
-       (215.901, 7.9, VALD, 18.0)]                     # « 750 000 € de chiffre d'affaires… et on en perd 500 »
+DABY, DCROP, DAR = "dababy-cachet-500000-30000-wallo.mp4", "crop=1340:600:0:0", 1340 / 600   # his English captions cropped out
+INS = [(-0.003, 4.7, DABY, 0.0),                        # cold open: « le plus gros cachet ? » « 500 000 $ »
+       (-0.002, 8.0, DABY, 27.3),                       # « quand ça a mal tourné ? » … « redescendu à 30 000 $ »
+       (-0.001, 5.2, VALD, 2.3),                        # cold open: « 9 sur 10 ne prennent pas un euro et s'endettent »
+       (215.9, 7.9, VALD, 18.0)]                        # « 750 000 € de chiffre d'affaires… et on en perd 500 »
 INS.sort()
 VERT = lambda w, h: w / h
 INS_LOOK = {  # background, label, credit, quotes (clip seconds, « | » = line break), crop, aspect
+    -0.003: ("grid", "DABABY · SON CACHET POUR UN CONCERT", "EXTRAIT : DABABY AVEC WALLO · TRADUCTION BIG VASS",
+             [(0.1, 2.9, "« TON PLUS GROS CACHET ? PAS 1 350 $, JE SAIS »"), (2.9, 4.7, "« 500 000 $. » — « DAMN. »")], DCROP, DAR),
+    -0.002: ("grid", "DABABY · SON CACHET POUR UN CONCERT", "EXTRAIT : DABABY AVEC WALLO · TRADUCTION BIG VASS",
+             [(0.1, 3.7, "« QUAND ÇA A MAL TOURNÉ, C'EST DESCENDU À COMBIEN ? »"), (3.9, 5.9, "« OH LÀ, ÉCOUTE… FALLAIT CONTINUER. »"),
+              (5.9, 8.0, "« C'EST SÛREMENT REDESCENDU À 30 000 $. »")], DCROP, DAR),
+    -0.001: ("vald-bercy-concert.jpg", "VALD & SON MANAGER · RAPELITE", "SOURCE : RAPELITE (YOUTUBE)",
+             [(0.3, 5.2, "« 9 SUR 10 NE PRENNENT PAS UN EURO ET S'ENDETTENT »")], VCROP, VAR),
     215.9: ("vald-bercy-concert.jpg", "L'INTERVIEW · VALD & SON MANAGER", "SOURCE : RAPELITE (YOUTUBE)",
-            [(0.3, 5.2, "« 9 SUR 10 NE PRENNENT PAS UN EURO ET S'ENDETTENT »")], VCROP, VAR),
-    215.901: ("vald-bercy-concert.jpg", "L'INTERVIEW · VALD & SON MANAGER", "SOURCE : RAPELITE (YOUTUBE)",
-              [(1.5, 5.4, "« 750 000 € DE CHIFFRE D'AFFAIRES »"), (6.6, 7.9, "« … ET ON EN PERD 500 »")], VCROP, VAR),
+            [(1.5, 5.4, "« 750 000 € DE CHIFFRE D'AFFAIRES »"), (6.6, 7.9, "« … ET ON EN PERD 500 »")], VCROP, VAR),
 }
 def R(t): return R0(t) + sum(d for at, d, *_ in INS if t >= at)
 INS_OUT = [(R0(at) + sum(d2 for at2, d2, *_ in INS if at2 < at), d, clip, ss, at) for at, d, clip, ss in INS]
@@ -585,7 +593,7 @@ for c in CHAPTERS:
     if c[2]: place(hit, R(c[0]), 0.45)
 for b_ in BURN_AT: place(burn_a, b_ - BURN_PEAK, 0.45)
 place(hit, HOOK[0], 0.5); place(riser, HOOK[0] - 2.95, 0.4)
-_c = crowd[int(0.3 * SR):int(6.0 * SR)]; place(_c * np.linspace(1, 0, len(_c)), 0.0, 0.2)                      # 90 000 personnes
+_c = crowd[int(0.3 * SR):int(6.0 * SR)]; place(_c * np.linspace(1, 0, len(_c)), R(0.0), 0.2)                      # 90 000 personnes
 for a, b, bgs, els in SC:
     for el in els:
         if isinstance(el, TK):
