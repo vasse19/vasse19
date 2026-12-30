@@ -57,6 +57,13 @@ def cap_at(t):
 
 # ---------- facecam cutout ----------
 MASKS = np.load(f"{WORK}/masks.npy")
+def _headx(m):                                                   # x of the head: centroid of the top 260 px of the person
+    rows = np.where((m > 128).any(1))[0]
+    if len(rows) == 0: return 240.0
+    band = m[rows[0]:rows[0] + 260] > 128; xs = np.where(band)[1]
+    return float(xs.mean()) if len(xs) else 240.0
+HEADX = np.array([_headx(m) for m in MASKS], np.float32)
+HEADX = cv2.GaussianBlur(HEADX[None], (0, 0), sigmaX=6, borderType=cv2.BORDER_REPLICATE)[0]   # smoothed: no jitter
 _fc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f"{WORK}/v.mp4", "-an", "-vf", f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                        stdout=subprocess.PIPE)
 FW, FH = 480, 854; _fi = [-1, None]; _him = {}
@@ -170,7 +177,8 @@ def draw_scene(i, t):
         if key in ("c_red", "c_gold"): kk = t - ta; paste(img, E[key], cx, cy, pop(kk, 0.3)); continue
     if hb:
         col, sc, cx, cy = hb["him"]; z = 1 + 0.025 * min(k / 4, 1)
-        paste(img, him(t, col), cx, cy, sc * z)
+        hx = HEADX[min(int(t * 15), len(HEADX) - 1)]                  # keep his head centred on the frame (he asked)
+        paste(img, him(t, col), cx + (240 - hx) * sc * z, cy, sc * z)
     for ta, key, cx, cy, anim, rot in items:
         kk = t - ta
         if kk < 0 or key in ("c_red", "c_gold"): continue
