@@ -260,6 +260,10 @@ for s in SCENES:
     for ta, key, *_ in s[3]:
         if key not in ("A", "tape1", "tape2"): place(fx, click, to(ta), 0.25)
 for t0 in (8.64, 36.48, 56.64): place(fx, hit, to(t0), 0.4)
+riser = load(S("riser-metallic-transition.mp3"))[int(1.0 * SR):int(3.0 * SR)]       # the build-up part (peak at ~2.8 s)
+riser[-int(0.08 * SR):] *= np.linspace(1, 0, int(0.08 * SR), dtype=np.float32)
+for t0 in (7.20, 19.44, 45.44, 53.44):                          # risers into the big reveals (he asked, from his library)
+    place(fx, riser, to(t0) - len(riser) / SR, 0.3); place(fx, hit, to(t0), 0.4)
 place(fx, load(S("cash-ding.mp3")), to(19.44), 0.3); place(fx, load(S("camera-shutter-short.mp3")), to(5.36), 0.35)
 for a, b, txt, *_ in TYPED:
     for j in range(len(txt)): place(fx, click, to(a + (b - a) * j / len(txt)), 0.08)
