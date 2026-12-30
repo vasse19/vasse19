@@ -209,3 +209,13 @@ on-screen proof, hard cuts, real reaction clips with their own sound. He wants i
 - On his red/black grid background with embers, burn transition between proofs; works in 16:9 and 9:16 (`Canvas(W, H)`).
 Demos: `assets/demos/preuves-kali-16x9.mp4`, `preuves-kali-9x16.mp4`. Needs HIS real captures (never fake an article or a
 platform page); counters must use real figures he gives.
+
+## Style papier (collage) — test 2026-12-30
+He sent an editing demo (« Avant / Après », the 'AFTER' part) and asked for that look on his Fally Ipupa facecam:
+`scripts/papier_fx.py` (helpers) + `scripts/papier_fally_aigle_afrique.py` → `fally_aigle_afrique_papier.mp4`.
+Crumpled paper backgrounds (kraft / grey / navy / cream) changing with each idea, one big keyword title per idea (torn paper
+strip, Anton, typewriter Special Elite, handwriting Caveat), his facecam cut out with rembg `u2net_human_seg` (masks at 15 fps,
+the black chair removed at his sides) in B&W with a thick coloured sticker outline over a rough circle, the artist's images as
+taped torn photos, rubber stamps, a ticket, hand-drawn arrows, small white caption box (active word black, others grey),
+torn-paper slide transitions with a rip sound. Still the logo top left and the CTA (`add_cta.py`, default y) at the end.
+Not his default yet: Kali stays the default until he says otherwise.
