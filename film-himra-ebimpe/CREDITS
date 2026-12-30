@@ -1,0 +1,15 @@
+« Himra : du Zénith à Ébimpé » — éléments tiers et sources
+
+- Voix : clone ElevenLabs « mr vass » de Monsieur Vass (voix/lecture_1.mp3, Eleven v4).
+- Photo himra_zenith.jpg : Himra au Zénith de Paris, 28/01/2026, reprise de himra_bilan_2026_youtube.mp4 (visuel du Zénith) et simplifiée en aplats. Droits de la photo non vérifiés.
+- Personnages : caricatures BD dessinées en code (perso.js), Himra d'après ses images dans les vidéos du dépôt.
+- Instruments (CC0 1.0) : jazz_bass, Karoryfer Samples ; vibraphone, marimba, glockenspiel, shaker, conga, claps, Versilian Community Sample Library. Musique et bruitages originaux (mix.py).
+- Police Anton (Vernon Adams), SIL OFL 1.1 : fonts/OFL-Anton.txt
+- Moteur engine/pop.js et outils de rendu : lemo-opuscar, licence MIT : engine/LICENSE-MIT.txt
+
+Faits (résumés de recherche, articles non ouverts)
+- Zénith, 7 000 places : https://www.livconcert.com/en/video/himra-zenith-paris-2026-2/ ; trône et couronne : vidéo bilan de Monsieur Vass
+- Single d'or (9 février 2026) : https://www.linfodrome.com/culture/118182-musique-himra-certifie-single-d-or-en-france-avec-number-one
+- Flamme (23 avril 2026) : https://afriquinfos.com/musique-et-cultures-populaires-ces-stars-africaines-recompensees-aux-flammes-2026/
+- Album : https://music.apple.com/us/album/sorry-im-bad/6771425191
+- Ébimpé : https://oeildafrique.com/2026/12/28/cote-divoire-himra-stade-ebimpe-concert/
