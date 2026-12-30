@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "lemo-opuscar@lemolab": true
+  },
+  "extraKnownMarketplaces": {
+    "lemolab": {
+      "source": {
+        "source": "github",
+        "repo": "lemomo-ai/lemo-opuscar"
+      }
+    }
+  }
+}
