@@ -86,7 +86,7 @@ function porte(t) { const O = t >= 20.62; if (t >= 21.45) return enreg(t); nuit(
   const D = t >= 16.75; if (t < 18.1) ONE(D ? 'ILS DORMENT' : 'AU STUDIO…', 0, -740, 320, T.yellow, T.red, t, D ? 16.9 : 15.5, 99, { id: D ? 'd' : 's' }); else if (!O) big(t < 19.2 ? 'LE PRODUCTEUR' : 'IL REVIENT !', 0, -740, 310, T.yellow, T.red, t, t < 19.2 ? 18.3 : 19.26, { id: t < 19.2 ? 'p' : 'r' }); else big('IL OUVRE !', 0, -740, 350, T.yellow, T.red, t, 20.66);
   if (!D) for (let k = 0; k < 4; k++) magic(k, [-395, -135, 135, 395][k], 560, 540, { t, pose: 'idle', mouth: 'flat' });
   else { const up = O ? 1 : 0; for (let k = 0; k < 4; k++) { const X = [-400, -150, 170, 410][k], lean = [-.2, .22, -.18, .2][k]; if (up) magic(k, X, 570, 500, { t, pose: 'up', mouth: 'open', jump: leap(t + k * .2) * .5 }); else at(X, 585, () => magic(k, 0, 0, 500, { t: t * .3, sit: 1, pose: 'sad', dort: true, tilt: lean * 1.6 }), lean * .25); } if (!O) for (let k = 0; k < 5; k++) { const u = (t * .5 + k / 5) % 1; pop.text('Z', -300 + k * 150 + Math.sin(t * 2 + k) * 20, lerp(240, -60, u), { size: 60 + 70 * u, fill: T.white, outline: 7 }); } }
-  if (t > 18.1 && !O) { const e = eo(seg(t, 18.1, 18.7)); gars(600 - 360 * e, 420, 610, { t, top: T.red, skin: '#7E4E2E', coupe: 'casquette', chapeau: '#23232B', lunettes: true, barbe: '#1B1310', pose: t > 19.2 ? 'stop' : 'idle', mouth: 'open' }); if (t > 19.35) { const b = back(seg(t, 19.35, 19.6)); at(-110, -130, () => { pop.shape(ellipsePts(0, 0, 230, 105, 50), T.white, 11, { closed: true }); pop.shape([[130, 70], [250, 140], [185, 30]], T.white, 11, {}); pop.fill(ellipsePts(0, 0, 222, 97, 50), T.white); pop.text('MES CLÉS ?', 0, 4, { size: 92 }); }, -.03, b); } } }
+  if (t > 18.1 && !O) { const e = eo(seg(t, 18.1, 18.7)); gars(600 - 360 * e, 420, 610, { t, top: T.red, skin: '#7E4E2E', coupe: 'casquette', chapeau: '#23232B', lunettes: true, barbe: '#1B1310', pose: t > 19.2 ? 'stop' : 'idle', mouth: 'open' }); if (t > 19.35) { const b = back(seg(t, 19.35, 19.6)); at(-110, -130, () => { pop.shape(ellipsePts(0, 0, 230, 105, 50), T.white, 11, { closed: true }); pop.shape([[130, 70], [250, 140], [185, 30]], T.white, 11, {}); pop.fill(ellipsePts(0, 0, 222, 97, 50), T.white); pop.text('MA SOURIS !', 0, 8, { size: 88 }); }, -.03, b); } } }
 function enreg(t) { ground(T.red, { y: .45 }, t); big('ILS ENREGISTRENT', 0, -740, 320, T.yellow, T.blue, t, 21.5); notes(t, 6); at(0, -470, () => { pop.shape(rectPts(-170, -68, 340, 136), T.white, 12, { closed: true }); if (Math.sin(t * 14) > -.3) pop.shape(circ(30, -95, 0), T.red, 7, { closed: true }); pop.text('REC', 45, 12, { size: 100 }); }); for (let k = 0; k < 4; k++) magic(k, [-395, -135, 135, 395][k], 560, 600, { t, pose: 'mic', mouth: 'open', jump: leap(t + k * .15) * .5 }); }
 // 5. l'Afrique
 function continent(t) { ground(T.yellow, { r: .3 }, t); const j = Math.abs(Math.sin(t * 7)); afrique(0, -60, 1.08 + .05 * j, t); big('L’AFRIQUE', 0, -760, 330, T.red, T.white, t, 22.4); if (t > 23.2) slip('DEVIENT FOLLE !', 0, -545, 130, t, 23.25, { ink: T.red }); for (let k = 0; k < 5; k++) fan(-430 + k * 215, 590, [480, 540, 500, 540, 480][k], k, { t, pose: 'up', mouth: 'open', jump: leap(t + k * .3) }); confetti(t, 22.6, 36); }
@@ -123,7 +123,10 @@ function subtitle(t) {
   let size = 60; const w0 = pop.measure(c[2], { size }); if (w0 > 920) size *= 920 / w0; const w = Math.min(w0, 920) + 60, y = 668;
   pop.fill(rectPts(-w / 2 + 9, y - 50 + 9, w, 100), T.red); pop.shape(rectPts(-w / 2, y - 50, w, 100), T.white, 6, { closed: true }); pop.text(c[2], 0, y + 3, { size });
 }
+// passages retirés (l'or de 2002 n'est pas confirmé) : le temps du film saute ces trois blocs
+const CUTS = [[27.9, 28.95], [39.3, 40.28], [48.48, 50.47]];
 window.render = t => {
+  for (const [a, b] of CUTS) if (t >= a) t += b - a;
   let n = 0; while (n + 1 < SC.length && t >= SC[n + 1][0]) n++;
   pop.begin({ x: 0, y: 0, zoom: 1 });
   const u = seg(t, SC[n][0], SC[n][0] + .2);

@@ -72,12 +72,14 @@ export function createPersos(pop) {
   function gars(x, y, h, o = {}) {
     const S = o.skin || '#6B4226', C = o.top || T.white, H = o.hair || '#1B1310', k = o.coupe || 'court';
     wrap(x, y, h, () => draw({ wide: true, shoes: '#2A2A2E', ...o, skin: S, sleeve: o.manche || C, fore: o.long ? (o.manche || C) : S, top: C, legs: o.bas || '#2B3550',
-      torso: () => { body(rectPts(-24, -254, 48, 46), S, 8); if (o.motif) for (let n = 0; n < 9; n++) paint(el(-44 + (n % 3) * 44, -186 + Math.floor(n / 3) * 34, 9), o.motif); if (o.casqueCou) pop.line(el(0, -226, 46, 22, .1, Math.PI - .1), 17, { taper: 0 }); },
+      torso: () => { body(rectPts(-24, -254, 48, 46), S, 8); if (o.motif) for (let n = 0; n < 9; n++) paint(el(-44 + (n % 3) * 44, -186 + Math.floor(n / 3) * 34, 9), o.motif); if (o.logo) pop.text('A', 0, -150, { size: 84, fill: T.white }); if (o.tache) for (const [a, b, q] of [[-34, -176, 11], [-22, -160, 7], [-40, -150, 6], [-26, -140, 9]]) paint(el(a, b, q), '#B9C61E'); if (o.casqueCou) pop.line(el(0, -226, 46, 22, .1, Math.PI - .1), 17, { taper: 0 }); },
     }, () => {
       if (k === 'long') body([...el(0, -8, 80, 84, Math.PI, TAU), [84, 58], [58, 74], [-58, 74], [-84, 58]], H, 9);
       for (const s of [-1, 1]) if (k !== 'long') body(el(s * 70, 4, 13, 19), S, 8);
       const f = el(0, 0, 68, 80); body(f, S, 10); pop.save(); pop.clip(f);
       if (k === 'court') paint([[-80, -90], [80, -90], [80, -24], [56, -30], [46, -48], [-46, -48], [-56, -30], [-80, -24]], H);
+      if (k === 'ras') paint([[-80, -90], [80, -90], [80, -14], [60, -18], [52, -42], [30, -52], [-30, -52], [-52, -42], [-60, -18], [-80, -14]], H);
+      if (o.barbiche) paint([[-80, 30], [-56, 34], [-30, 62], [30, 62], [56, 34], [80, 30], [80, 90], [-80, 90]], '#3A2418');
       if (k === 'long') paint([[-80, -90], [80, -90], [80, -6], [44, -46], [-10, -54], [-56, -20], [-80, 0]], H);
       if (o.barbe) { paint([[-80, 6], [-58, 10], [-46, 32], [-26, 24], [26, 24], [46, 32], [58, 10], [80, 6], [80, 90], [-80, 90]], o.barbe); }
       pop.restore(); pop.outline(f, 10, { closed: true, weight: 0 });
@@ -86,6 +88,7 @@ export function createPersos(pop) {
       paint([[-9, 8], [0, -4], [9, 8], [7, 16], [-7, 16]], o.ombre || '#3F2415');
       for (const s of [-1, 1]) { if (o.dort) pop.line(el(s * 28, -8, 13, 9, .2, Math.PI - .2), 7, { taper: 0 }); else if (o.lunettes) { pop.black(el(s * 29, -8, 25, 19)); pop.fill(el(s * 29 - 7, -13, 6, 4), T.white); } else { pop.fill(el(s * 28, -8, 13, 11), T.white); pop.black(el(s * 27, -7, 8)); pop.line([[s * 46, -28], [s * 14, -26]], 9, { taper: .2 }); } }
       if (o.lunettes && !o.dort) pop.line([[-60, -12], [60, -12]], 7, { taper: 0 });
+      if (o.bouc && !o.dort) { paint(el(0, 69, 15, 8), '#1B1310'); pop.line([[-22, 22], [0, 18], [22, 22]], 5, { taper: .2 }); }
       const m = o.mouth || 'flat';
       if (o.dort) pop.black(el(0, 42, 9, 7));
       else if (m === 'smile') { pop.black(el(0, 39, 30, 19)); pop.fill([...el(0, 33, 26, 16, 0, Math.PI), [26, 33]], T.white); }
@@ -96,7 +99,9 @@ export function createPersos(pop) {
     }));
   }
   // les quatre de Magic System : même bande, quatre tenues
-  const MS = [{ top: T.white, bas: '#D9D2BF', coupe: 'chauve', motif: T.orange }, { top: T.orange, coupe: 'casquette', chapeau: T.green }, { top: T.green, coupe: 'court', bas: '#2A2A2E', skin: '#5A3824' }, { top: T.yellow, coupe: 'bob', chapeau: T.red, bas: '#2B3550', skin: '#7E4E2E' }];
+  const MS = [                                              // d'après la photo du groupe : gris, blanc, bleu, beige imprimé
+    { top: '#7D838B', coupe: 'ras', skin: '#8A5A3C', bas: '#3F5C86', barbiche: 1 }, { top: T.white, coupe: 'chauve', skin: '#6B4226', bas: '#3F5C86', sourire: 1, bouc: 1 },
+    { top: T.blue, coupe: 'chauve', skin: '#4F3222', bas: '#22252E', bouc: 1, logo: 1 }, { top: '#CFC7B4', coupe: 'ras', skin: '#5E3A26', bas: '#22252E', bouc: 1, tache: 1, montre: 1 }];
   const magic = (k, x, y, h, o = {}) => gars(x, y, h, { ...MS[k], seed: k * 1.7, ...o });
   const sinclar = (x, y, h, o = {}) => gars(x, y, h, { skin: '#EBC09A', ombre: '#C48D66', hair: '#5B3A22', coupe: 'long', barbe: '#B98A66', top: '#23232B', long: true, casqueCou: true, bas: '#34507E', ...o });
   const mercier = (x, y, h, o = {}) => gars(x, y, h, { skin: '#8A5637', hair: '#17110F', barbe: '#2A1B14', top: '#23232B', casque: T.red, ...o });
